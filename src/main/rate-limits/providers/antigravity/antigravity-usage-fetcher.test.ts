@@ -21,7 +21,7 @@ it('parses grouped agy /usage envelopes and forwards Settings proxy env', async 
   const runCommand: typeof runProcess = async (spec) => {
     spawnedEnvs.push(spec.env)
     if (spec.args?.[0] === '--version') {
-      return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+      return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
     }
     const envelope = JSON.stringify({
       status: 'SUCCESS',
@@ -73,7 +73,7 @@ it('parses grouped agy /usage envelopes and forwards Settings proxy env', async 
 it('holds automated polling when agy triggers interactive sign-in', async () => {
   const runCommand: typeof runProcess = async (spec) => {
     if (spec.args?.[0] === '--version') {
-      return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+      return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
     }
     return {
       code: 1,
@@ -136,7 +136,7 @@ it('discovers native Windows agy in LOCALAPPDATA when absent from PATH and scrub
       runCommand: async (spec) => {
         spawned.push({ program: spec.program, env: spec.env })
         if (spec.args?.[0] === '--version') {
-          return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+          return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
         }
         return {
           code: 0,
@@ -163,11 +163,11 @@ it('caches verified host agy --version by binary fingerprint and re-probes when 
   const root = await mkdtemp(path.join(tmpdir(), 'agy-version-cache-'))
   try {
     const agyPath = path.join(root, 'agy')
-    await writeFile(agyPath, '#!/bin/sh\necho 1.5.15\n')
+    await writeFile(agyPath, '#!/bin/sh\necho 1.5.22\n')
     await chmod(agyPath, 0o755)
 
     const invokedArgs: string[][] = []
-    let reportedVersion = '1.5.15\n'
+    let reportedVersion = '1.5.22\n'
     const runCommand: typeof runProcess = async (spec) => {
       invokedArgs.push([...(spec.args ?? [])])
       if (spec.args?.[0] === '--version') {
@@ -221,7 +221,7 @@ it('skips spawning agy on a signed-out host and resumes once a credential file a
     const runCommand: typeof runProcess = async (spec) => {
       spawned.push([...(spec.args ?? [])])
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       return {
         code: 0,
@@ -279,7 +279,7 @@ it('skips spawning agy on a signed-out host and resumes once a credential file a
 
     expect(signedIn.status).toBe('ok')
     expect(signedIn.weekly?.usedPercent).toBe(34)
-    expect(spawned.some((args) => args.includes('/usage'))).toBe(true)
+    expect(spawned.some((args) => args.includes('usage'))).toBe(true)
   } finally {
     await rm(home, { recursive: true, force: true })
   }
@@ -375,7 +375,7 @@ it('resolves OS system proxy for agy /usage only and fails over through backup p
     runCommand: async (spec) => {
       spawns.push({ args: spec.args ?? [], env: spec.env })
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       usageAttempts += 1
       if (usageAttempts <= 2) {
@@ -426,7 +426,7 @@ it('shares one deadline budget across proxy failover retries and stops when rema
     resolveCommand: async () => '/usr/local/bin/agy',
     runCommand: async (spec) => {
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       usageSpawns.push({ timeoutMs: spec.timeoutMs, proxy: spec.env?.HTTPS_PROXY })
       // First blackholed proxy burns 20s (--print-timeout 20s); second burns 8s, leaving only 2s.
@@ -461,7 +461,7 @@ it('does not retry proxy failover when the first attempt already spent a model t
     resolveCommand: async () => '/usr/local/bin/agy',
     runCommand: async (spec) => {
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       usageSpawns += 1
       return {
@@ -491,7 +491,7 @@ it('does not retry proxy failover when the first attempt already spent a model t
     let modelTurnSpawns = 0
     const runCommand: typeof runProcess = async (spec) => {
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       modelTurnSpawns += 1
       return modelTurnSpawns === 1
@@ -547,7 +547,7 @@ it('surfaces HTTP 407 proxy auth errors without bypassing proxy or blaming Googl
     resolveCommand: async () => '/usr/local/bin/agy',
     runCommand: async (spec) => {
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       usageAttempts += 1
       return {
@@ -578,7 +578,7 @@ it('surfaces HTTP 407 proxy auth errors without bypassing proxy or blaming Googl
     resolveCommand: async () => '/usr/local/bin/agy',
     runCommand: async (spec) => {
       if (spec.args?.[0] === '--version') {
-        return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+        return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
       }
       socksUsageSpawns.push([...(spec.args ?? [])])
       return { code: 0, signal: null, stdout: '', stderr: '', timedOut: false }
@@ -596,7 +596,7 @@ it('latches unsupported /usage on billed model-turn stdout even if cancelled con
   let usageSpawns = 0
   const runCommand: typeof runProcess = async (spec) => {
     if (spec.args?.[0] === '--version') {
-      return { code: 0, signal: null, stdout: '1.5.15\n', stderr: '', timedOut: false }
+      return { code: 0, signal: null, stdout: '1.5.22\n', stderr: '', timedOut: false }
     }
     usageSpawns += 1
     controller.abort()

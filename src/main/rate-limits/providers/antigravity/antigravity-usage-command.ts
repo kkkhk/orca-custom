@@ -1,7 +1,6 @@
 import { TUI_AGENT_CONFIG } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { hasReachedAppVersion } from '../../../../shared/app-lifecycle/identity/app-version'
 
-// agy 1.5.22+ `usage` uses silent auth only; print mode can fall back to browser OAuth (#65208).
+// agy 1.5.22+ `usage` uses silent auth only; 淘汰 1.5.22 之前可能触发浏览器授权与计费的 `-p /usage` 回退。
 const MIN_USAGE_SUBCOMMAND_VERSION = '1.5.22'
 
 export const ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS: readonly string[] = [
@@ -10,24 +9,8 @@ export const ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS: readonly string[] = [
   'json'
 ]
 
-// Fallback for agy 1.1.11..1.5.21 before `agy usage` existed: only agy can authenticate
-// daily-cloudcode-pa using its OS-keyring Google credential. agy 1.2.11 verified zero
-// quota/tokens/turns and empty conversation_id; /usage and /quota resolve identically, but help lists /usage.
-export const ANTIGRAVITY_USAGE_ARGS: readonly string[] = [
-  '-p',
-  '/usage',
-  '--output-format',
-  'json',
-  // Set agy’s own deadline too so a hung command can print diagnostics before process timeout kills it mid-write.
-  '--print-timeout',
-  '20s'
-  // Never add --disable-slash-commands: agy 1.2.11 then sends /usage as a billed prompt and may answer 429 instead of quota.
-]
-
-export function antigravityUsageArgsForVersion(version: string): readonly string[] {
-  return hasReachedAppVersion(version, MIN_USAGE_SUBCOMMAND_VERSION)
-    ? ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS
-    : ANTIGRAVITY_USAGE_ARGS
+export function antigravityUsageArgsForVersion(_version?: string): readonly string[] {
+  return ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS
 }
 
 // Warm macOS reads take 2.1–2.6s; allow cold binary self-check too. Fetch has its own promise, so slow reads do not block cycle.
@@ -36,8 +19,8 @@ export const ANTIGRAVITY_USAGE_TIMEOUT_MS = 30_000
 // Disable background updater to avoid Windows console/focus theft (#27390) and CLI updates during quota probes; agy 1.4.2 requires true, not 1.
 export const ANTIGRAVITY_PROBE_ENV = { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' } as const
 
-// Before agy 1.1.11, `/usage` in print mode spends a model turn (agy's bundled changelog).
-export const ANTIGRAVITY_MIN_USAGE_VERSION = '1.1.11'
+// 强制要求 >= 1.5.22，淘汰 `-p /usage` print-mode 回退，仅走只读 `usage --output-format json`。
+export const ANTIGRAVITY_MIN_USAGE_VERSION = MIN_USAGE_SUBCOMMAND_VERSION
 
 // Version probe spends no quota and starts no conversation.
 export const ANTIGRAVITY_VERSION_ARGS: readonly string[] = ['--version']
@@ -62,9 +45,9 @@ export function antigravityCommandName(): string {
   return TUI_AGENT_CONFIG.antigravity.detectCmd
 }
 
-// Windows uses Credential Manager; macOS agy can still read Keychain with no account identity in usage output (#68348).
+// 非活跃账号后台定时刷新已全面合规禁用，仅刷新当前用户显式激活的账号额度。
 export function supportsInactiveAntigravityUsageOnPlatform(
-  platform: NodeJS.Platform = process.platform
+  _platform: NodeJS.Platform = process.platform
 ): boolean {
-  return platform !== 'win32' && platform !== 'darwin'
+  return false
 }

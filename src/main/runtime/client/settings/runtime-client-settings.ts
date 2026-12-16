@@ -50,7 +50,9 @@ import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-t
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { normalizeMuseModePolicy } from '../../../../shared/agent-accounts/muse/muse-mode-policy'
+import { normalizeCustomAcpAgentPresets } from '../../../../shared/acp/custom-acp-agent-preset-schema'
 import { setActiveMuseModePolicyForLaunch } from '../../../muse/muse-billing-privacy-guard'
+import { setCustomAcpAgentPresets } from '../../../acp/launch/acp-launch-registry'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
 
 /** Which Orca cloud services this host registered; headless hosts register none. */
@@ -137,6 +139,7 @@ export class RuntimeClientSettingsController {
         settings.floatingTerminalNewTabMenuLayout
       ),
       museModePolicy: normalizeMuseModePolicy(settings.museModePolicy),
+      customAcpPresets: normalizeCustomAcpAgentPresets(settings.customAcpPresets),
       ...(this.sharingServices?.artifacts() === false
         ? {}
         : {
@@ -195,6 +198,9 @@ export class RuntimeClientSettingsController {
     const settings = this.store.getSettings()
     if (updates.museModePolicy !== undefined) {
       setActiveMuseModePolicyForLaunch(normalizeMuseModePolicy(settings.museModePolicy))
+    }
+    if (updates.customAcpPresets !== undefined) {
+      setCustomAcpAgentPresets(normalizeCustomAcpAgentPresets(settings.customAcpPresets))
     }
     trackAutomaticAccountSwitchingSettingUpdate(beforeSettings, settings, updates)
     await getClaudeAgentViewService().reconcile(settings)

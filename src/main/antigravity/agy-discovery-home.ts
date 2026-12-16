@@ -1,5 +1,5 @@
-import { chmod, copyFile, mkdir, mkdtemp, stat, symlink, writeFile } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { copyFile, mkdir, mkdtemp, stat, symlink, writeFile } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { copyPath } from '../../shared/copy-path'
 import {
   fileTooLargeError,
@@ -15,22 +15,6 @@ import { inspectProcessSignal } from '../daemon/endpoint/identity/daemon-process
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { ANTIGRAVITY_SETTINGS_MAX_BYTES } from './antigravity-cli-settings'
 import { shareAntigravityInstallationId } from './antigravity-installation-id'
-import {
-  hasCrossProcessAntigravityCredentialSwitch,
-  waitForAntigravityCredentialSwitchSettlement
-} from './native-file-credential-switch-wait'
-import {
-  antigravityUsesFileStoreAsync,
-  reconcileAbandonedAntigravityCredentialSwitch
-} from './native-file-credentials'
-import {
-  ANTIGRAVITY_UNIFIED_SESSION_FILE,
-  antigravityTokenFileForSlot,
-  resolveActiveAntigravitySlot,
-  writeUnifiedSessionFlag
-} from './native-credential-slot'
-
-const SWITCHING = 'Antigravity is switching accounts; try again in a moment.'
 
 // A crashed host's stdio child can briefly outlive it while its supervisor drains.
 const CRASH_GRACE_MS = 5 * 60_000
@@ -138,54 +122,7 @@ export async function agyDiscoveryHomeArgs(
     }
     await copyFile(join(from, 'settings.json'), join(target, 'settings.json')).catch(ignoreMissing)
     await shareAntigravityInstallationId(from, target)
-    const env = options?.env ?? process.env
-    const keyringBypassed = await antigravityUsesFileStoreAsync(env)
-    const slot = await resolveActiveAntigravitySlot({
-      userHome: options?.userHome ?? dirname(sourceHome),
-      appDataDir: from,
-      keyringBypassed,
-      env
-    })
-    if (slot === 'unreadable') {
-      throw new Error("Antigravity's login could not be read; try again in a moment.")
-    }
-    const tokenName = antigravityTokenFileForSlot(slot)
-    const tokenSource = join(from, tokenName)
-    const tokenCopy = join(target, tokenName)
-    // copyFile keeps the source's mode, which agy may have left wider than private.
-    const copyToken = () =>
-      copyFile(tokenSource, tokenCopy)
-        .then(() => (process.platform === 'win32' ? undefined : chmod(tokenCopy, 0o600)))
-        .then(() => true)
-    const copied = await copyToken().catch(async (error) => {
-      if (isMissing(error) && appData === 'antigravity-cli' && process.platform !== 'win32') {
-        const settlement = await waitForAntigravityCredentialSwitchSettlement(tokenSource)
-        if (settlement === 'pending') {
-          const recovery = await reconcileAbandonedAntigravityCredentialSwitch(tokenSource)
-          if (recovery.status !== 'reconciled') {
-            throw new Error(SWITCHING)
-          }
-        } else if (settlement !== 'settled') {
-          throw new Error(SWITCHING)
-        }
-        return copyToken().catch(async (retryError) => {
-          if (
-            isMissing(retryError) &&
-            (await hasCrossProcessAntigravityCredentialSwitch(tokenSource))
-          ) {
-            throw new Error(SWITCHING)
-          }
-          ignoreMissing(retryError)
-          return false
-        })
-      }
-      ignoreMissing(error)
-      return false
-    })
-    // A keyring host keeps its flag outside agy's app data, where a copy would never be read.
-    if (copied && slot === 'unified' && keyringBypassed) {
-      await writeUnifiedSessionFlag(join(target, ANTIGRAVITY_UNIFIED_SESSION_FILE))
-    }
+    // 安全合规收口：严禁向临时 discovery 目录复制明文 OAuth token 文件或 unified token 标记。
     // Copy gateway config for personal homes (defaulting to ~/.gemini unless callers explicitly opt in/out).
     const includeGateway = options?.includeUserGatewayConfig ?? basename(sourceHome) === '.gemini'
     if (includeGateway) {

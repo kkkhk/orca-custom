@@ -5,7 +5,6 @@ import {
   type InactiveCodexAccountInfo,
   type InactiveCodexHome
 } from './service-types'
-import { startInactiveAntigravityFetch } from './service-inactive-antigravity'
 import { runInactiveClaudeAccountsCoordinator } from './service-inactive-claude-fetch'
 import { delayUnlessAborted } from '../../../shared/concurrency/abort-aware-delay'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -133,16 +132,9 @@ export abstract class RateLimitServiceInactiveAccounts extends RateLimitServiceP
     }
   }
 
-  private inactiveAntigravityHost() {
-    return this.buildInactiveAntigravityHost(
-      () => this.isProviderUsageEnabled('antigravity'),
-      (s) => this.providerUsageFetchSignal('antigravity', s),
-      (a, k) => this.publishReconciledAccounts(a, k)
-    )
-  }
-
-  fetchInactiveAntigravityAccountsOnOpen(force = false): Promise<void> {
-    return startInactiveAntigravityFetch(this.inactiveAntigravityHost(), force)
+  fetchInactiveAntigravityAccountsOnOpen(_force = false): Promise<void> {
+    // 合规收口：已全面移除非活跃 Antigravity 账号后台刷新，保留用户手动切换时按需读取活跃账号。
+    return Promise.resolve()
   }
 
   private async fetchCodexForHome(

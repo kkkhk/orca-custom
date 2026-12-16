@@ -24,6 +24,7 @@ import {
   normalizeAutomaticUpdateMode
 } from '../../../shared/updater/automatic-update-mode'
 import { normalizeMuseModePolicy } from '../../../shared/agent-accounts/muse/muse-mode-policy'
+import { normalizeCustomAcpAgentPresets } from '../../../shared/acp/custom-acp-agent-preset-schema'
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
 import { normalizeDefaultWorktreeHostId } from '../../../shared/execution-host/default-worktree-host'
@@ -102,6 +103,9 @@ export async function handleSettingsSet(
   }
   if ('museModePolicy' in args) {
     sanitizedArgs.museModePolicy = normalizeMuseModePolicy(args.museModePolicy)
+  }
+  if ('customAcpPresets' in args) {
+    sanitizedArgs.customAcpPresets = normalizeCustomAcpAgentPresets(args.customAcpPresets)
   }
   if ('terminalCustomThemes' in args) {
     sanitizedArgs.terminalCustomThemes = normalizeTerminalCustomThemes(args.terminalCustomThemes)

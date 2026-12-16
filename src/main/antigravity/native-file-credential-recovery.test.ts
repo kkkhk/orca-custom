@@ -225,16 +225,13 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
       expected
     )
 
-    // 3) Discovery home preparation heals instead of throwing a switching error.
+    // 3) Discovery home preparation never copies plaintext token files into temp folders.
     const discoveryHome = cloneCrashedHome(snapshotDir)
     const discoveryFolder = mkdtempSync(join(tmpdir(), 'agy-discovery-'))
     dirs.push(discoveryFolder)
     const args = await agyDiscoveryHomeArgs(discoveryFolder, discoveryHome.geminiDir)
     const copiedHome = args[args.indexOf('--gemini-dir') + 1]!
-    expect(readFileSync(discoveryHome.tokenPath, 'utf8')).toBe(expected)
-    expect(
-      readFileSync(join(copiedHome, 'antigravity-cli', 'antigravity-oauth-token'), 'utf8')
-    ).toBe(expected)
+    expect(existsSync(join(copiedHome, 'antigravity-cli', 'antigravity-oauth-token'))).toBe(false)
 
     // 4) Credential presence probe heals instead of staying locked.
     const presenceHome = cloneCrashedHome(snapshotDir)
@@ -429,15 +426,13 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     expect(existsSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'))).toBe(false)
     assertArchivedOffPath(launchHome.stageDir)
 
-    // 3) agyDiscoveryHomeArgs() succeeds without copying or resurrecting `expected`.
+    // 3) agyDiscoveryHomeArgs() succeeds without copying plaintext tokens into temp folders.
     const discoveryHome = cloneCrashedHome(postCommitSnapshot)
     const discoveryFolder = mkdtempSync(join(tmpdir(), 'agy-post-commit-discovery-'))
     dirs.push(discoveryFolder)
     const args = await agyDiscoveryHomeArgs(discoveryFolder, discoveryHome.geminiDir)
     const copiedHome = args[args.indexOf('--gemini-dir') + 1]!
-    expect(existsSync(discoveryHome.tokenPath)).toBe(false)
     expect(existsSync(join(copiedHome, 'antigravity-cli', 'antigravity-oauth-token'))).toBe(false)
-    assertArchivedOffPath(discoveryHome.stageDir)
 
     // 4) agyCredentialPresence() reports 'absent' and never resurrects `expected`.
     const presenceHome = cloneCrashedHome(postCommitSnapshot)

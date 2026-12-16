@@ -1,8 +1,6 @@
 import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { switchTargetHold } from './switch-target-hold'
-import { AGY_HOST_SELECTION } from '../../../antigravity/agy-account-selection'
-import { followAgyHostMove } from '../../../providers/accounts/automatic-antigravity-follow'
 import type { OrderedAccountProvider } from '../../../../shared/agent-accounts/provider-account-order'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
@@ -11,7 +9,6 @@ import {
   automaticAccountSwitchAfter,
   type AutomaticAccountSwitchProvider
 } from '../../../../shared/settings/host-owned-settings'
-import { antigravityChatSignIn } from '../../../antigravity/antigravity-chat-account'
 import type {
   AccountSwitchSettings,
   AccountSwitchStatePatch
@@ -25,13 +22,11 @@ import { createOtherSavedAccountCheck } from '../../../providers/accounts/other-
 import type { AntigravityAccountSelectResult } from '../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type { RuntimeAccountController } from '../environment/runtime-account-controller'
-import { resolveHostStructuredAgentLaunchEnvironment } from '../launch/structured-agent-launch-support'
 import type { RecoveryContextCache } from '../lifecycle/structured-session-recovery-options'
 import type { AntigravityHostSwitch } from '../../session-lifecycle/projection/antigravity-running-pane-account-move'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import { createPersistedPaneAccountOps } from '../../terminal/identity/terminal-pane-account-match'
 import {
-  createAntigravityAutomaticTerminalAdapter,
   createClaudeAutomaticTerminalAdapter,
   type AutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/automatic-terminal-adapters'
@@ -104,7 +99,6 @@ export function createHostAutomaticSwitchAdapters(
   })
   const claudeTerminal = createClaudeAutomaticTerminalAdapter(terminalRuntime, () => revision)
   const codexTerminal = createCodexAutomaticTerminalAdapter(terminalRuntime)
-  const agyTerminal = createAntigravityAutomaticTerminalAdapter(terminalRuntime)
 
   const managedAdapter = (
     provider: OrderedAccountProvider,
@@ -207,52 +201,7 @@ export function createHostAutomaticSwitchAdapters(
     }
   }
 
-  const antigravityAdapter: AutomaticSwitchAdapter = {
-    provider: 'antigravity',
-    label: 'Antigravity',
-    targetHold: switchTargetHold('antigravity', deps.settings, deps.usageRateLimits),
-    after: () =>
-      deps.isAgyHost() ? automaticAccountSwitchAfter(deps.settings(), 'antigravity') : Infinity,
-    idle: () => true,
-    stateKey: (now) =>
-      deps.stateKey('antigravity', now, `:${antigravityChatSignIn.get().revision}`),
-    ...onwardAdapterMethods('antigravity', deps.settings, deps.launchAccountId),
-    terminal: agyTerminal,
-    followHostMove: followAgyHostMove(deps, AGY_HOST_SELECTION.target),
-    switch: async (input) => {
-      const store = deps.requireStore()
-      if (
-        !(await (deps.isAgyHostReady ? deps.isAgyHostReady() : deps.isAgyHost())) ||
-        !store.flushPendingOrThrowAsync ||
-        !store.updateSettings
-      ) {
-        return
-      }
-      const rateLimits = deps.usageRateLimits()
-      const { switchAntigravityAfterLimit } =
-        await import('../../../providers/accounts/automatic-antigravity-account-switch')
-      return switchAntigravityAfterLimit(input, {
-        runtime: {
-          requireStore: () => store,
-          getUsageRateLimits: () => rateLimits,
-          onAntigravityAccountSwitched: (change) => deps.onAntigravityAccountSwitched(change)
-        },
-        settings: deps.settings,
-        saveState: (patch) => {
-          store.updateSettings?.(patch)
-        },
-        flushState: () =>
-          store.flushPendingOrThrowAsync!({
-            drainToStableGeneration: false,
-            trackedOnly: true
-          }),
-        launchEnvironment: (value) =>
-          resolveHostStructuredAgentLaunchEnvironment('antigravity', value, true),
-        now: Date.now
-      })
-    }
-  }
-
+  // OpenCode and OpenCode 2 share one profile pool, so one adapter decides both.
   const dataAdapter = (provider: SwitchableManagedDataAccountProvider, label: string) =>
     createManagedDataSwitchAdapter(provider, label, {
       settings: deps.settings,
@@ -261,8 +210,6 @@ export function createHostAutomaticSwitchAdapters(
       stateKey: (now, extra) => deps.stateKey(provider, now, extra),
       now: Date.now
     })
-
-  // OpenCode and OpenCode 2 share one profile pool, so one adapter decides both.
   const openCode = dataAdapter('opencode', 'OpenCode')
   const devin = dataAdapter('devin', 'Devin')
   onProfileSignIn((provider, id, signedIn) => {
@@ -274,11 +221,9 @@ export function createHostAutomaticSwitchAdapters(
     }
   })
   return new Map<AutomaticSwitchProvider, AutomaticSwitchAdapter>([
-    ...[
-      managedAdapter('claude', 'Claude'),
-      managedAdapter('codex', 'Codex'),
-      antigravityAdapter
-    ].map((adapter) => [adapter.provider, adapter] as const),
+    ...[managedAdapter('claude', 'Claude'), managedAdapter('codex', 'Codex')].map(
+      (adapter) => [adapter.provider, adapter] as const
+    ),
     ['opencode', openCode],
     ['opencode2', openCode],
     ['devin', devin]

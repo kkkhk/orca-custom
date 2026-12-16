@@ -56,6 +56,14 @@ import { DSH_LAUNCH_SPEC } from '../../dsh/dsh-acp-launch-spec'
 import { QODER_CN_LAUNCH_SPEC } from '../../qoder-cn/qoder-cn-acp-launch-spec'
 import { DOUBAO_LAUNCH_SPEC } from '../../doubao/doubao-acp-launch-spec'
 import { MUSE_LAUNCH_SPEC } from '../../muse/muse-acp-launch-spec'
+import {
+  compileCustomAcpLaunchSpec,
+  type CustomAcpLaunchSpec
+} from '../custom-presets/compile-custom-acp-launch-spec'
+import {
+  normalizeCustomAcpAgentPresets,
+  type CustomAcpAgentPreset
+} from '../../../shared/acp/custom-acp-agent-preset-schema'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import { OPENCODE_MINIMUM_VERSIONS, OPENCODE2_MINIMUM_VERSIONS } from './acp-minimum-versions'
 
@@ -226,6 +234,27 @@ export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
   DOUBAO_LAUNCH_SPEC,
   MUSE_LAUNCH_SPEC
 ]
+
+let customAcpLaunchSpecs: readonly CustomAcpLaunchSpec[] = []
+
+/** 刷新运行时已启用的自定义 ACP 预设；内置 Harness 永远优先且不受同名自定义 ID 覆盖。 */
+export function setCustomAcpAgentPresets(
+  presets: readonly CustomAcpAgentPreset[] | undefined
+): void {
+  const builtinAgents = new Set<string>(ACP_LAUNCH_SPECS.map((spec) => spec.agent))
+  const normalized = normalizeCustomAcpAgentPresets(presets) ?? []
+  customAcpLaunchSpecs = normalized
+    .filter((preset) => preset.enabled !== false && !builtinAgents.has(preset.id))
+    .map((preset) => compileCustomAcpLaunchSpec(preset))
+}
+
+export function getCustomAcpLaunchSpecs(): readonly CustomAcpLaunchSpec[] {
+  return customAcpLaunchSpecs
+}
+
+export function customAcpLaunchSpecFor(agent: string): CustomAcpLaunchSpec | null {
+  return customAcpLaunchSpecs.find((spec) => spec.agent === agent) ?? null
+}
 
 export function acpLaunchSpecFor(agent: string): AcpLaunchSpec | null {
   return ACP_LAUNCH_SPECS.find((spec) => spec.agent === agent) ?? null

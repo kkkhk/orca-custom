@@ -2,21 +2,29 @@ import { expect, it } from 'vitest'
 import { readingNeedsSignIn } from '../../../../shared/agent-usage/rate-limits/usage-sign-out'
 import { dueScheduledFailureRetryProviders } from '../../service/service-poll-scheduler'
 import {
-  ANTIGRAVITY_USAGE_ARGS,
+  ANTIGRAVITY_MIN_USAGE_VERSION,
   ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS
 } from './antigravity-usage-command'
 import { ANTIGRAVITY_SILENT_AUTH_UNVERIFIED_REASON } from './antigravity-usage-error'
 import { fetchAntigravityRateLimits } from './antigravity-usage-fetcher'
 import { hostProbe, okUsageEnvelope } from './antigravity-usage-fetcher.test-fixture'
 
-it('uses the agy usage subcommand on agy 1.5.22+ (host and WSL) and keeps -p /usage for older releases (#65208)', async () => {
-  const cases: { version: string; expected: readonly string[] }[] = [
-    { version: '1.5.21', expected: ANTIGRAVITY_USAGE_ARGS },
-    { version: '1.5.22', expected: ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS },
-    { version: '1.5.29', expected: ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS }
-  ]
+it('uses the agy usage subcommand on agy 1.5.22+ (host and WSL) and rejects older releases without -p /usage fallback', async () => {
+  const olderLimits = await fetchAntigravityRateLimits({
+    ...hostProbe,
+    resolveCommand: async () => '/usr/local/bin/agy',
+    runCommand: async () => ({
+      code: 0,
+      signal: null,
+      stdout: '1.5.21\n',
+      stderr: '',
+      timedOut: false
+    })
+  })
+  expect(olderLimits.status).toBe('unavailable')
+  expect(olderLimits.error).toContain(ANTIGRAVITY_MIN_USAGE_VERSION)
 
-  for (const { version, expected } of cases) {
+  for (const version of ['1.5.22', '1.5.29']) {
     const usageArgs: string[][] = []
     const limits = await fetchAntigravityRateLimits({
       ...hostProbe,
@@ -36,7 +44,7 @@ it('uses the agy usage subcommand on agy 1.5.22+ (host and WSL) and keeps -p /us
       }
     })
     expect(limits.status).toBe('ok')
-    expect(usageArgs).toEqual([[...expected]])
+    expect(usageArgs).toEqual([[...ANTIGRAVITY_USAGE_SUBCOMMAND_ARGS]])
   }
 
   const wslUsageArgs: string[][] = []
@@ -123,7 +131,7 @@ it('reports an agy 1.5.22+ missing quota summary like the empty groups of agy -p
           : { ...usage, signal: null, timedOut: false }
     })
 
-  const printModeEmptyGroups = await readWith('1.5.21', {
+  const printModeEmptyGroups = await readWith('1.5.22', {
     code: 0,
     stdout: `${JSON.stringify({ status: 'SUCCESS', command: { name: 'usage', data: { groups: [] } } })}\n`,
     stderr: ''

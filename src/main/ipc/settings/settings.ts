@@ -19,6 +19,7 @@ import {
   withEffectiveSharedCodexServersSetting
 } from '../../codex/app-server/shared-servers/codex-shared-server-rollout'
 import { setActiveMuseModePolicyForLaunch } from '../../muse/muse-billing-privacy-guard'
+import { setCustomAcpAgentPresets } from '../../acp/launch/acp-launch-registry'
 
 const registryRoot = getRuntimeEnvironmentRegistryRoot
 
@@ -27,6 +28,7 @@ export function registerSettingsHandlers(
   agentAwakeService?: AgentAwakeService
 ): void {
   setActiveMuseModePolicyForLaunch(store.getSettings().museModePolicy)
+  setCustomAcpAgentPresets(store.getSettings().customAcpPresets)
   registerLazySettingsImportAndAppIconHandlers(store)
   ipcMain.handle(
     'agentAwake:getStatus',
@@ -43,6 +45,9 @@ export function registerSettingsHandlers(
   store.onSettingsChanged((updates, settings, originWebContentsId) => {
     if ('museModePolicy' in updates) {
       setActiveMuseModePolicyForLaunch(settings.museModePolicy)
+    }
+    if ('customAcpPresets' in updates) {
+      setCustomAcpAgentPresets(settings.customAcpPresets)
     }
     if ('automaticUpdateMode' in updates || 'automaticUpdates' in updates) {
       applyAutomaticUpdatesSetting()

@@ -73,6 +73,7 @@ export type RuntimeClientSettings = Pick<
   | 'newTabMenuLayout'
   | 'floatingTerminalNewTabMenuLayout'
   | 'museModePolicy'
+  | 'customAcpPresets'
 > & {
   /** Present on hosts that accept paired edits to their artifact publishing setting. */
   artifactSharingBlockedByTeam?: boolean
@@ -204,6 +205,7 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'newTabMenuLayout'
   | 'floatingTerminalNewTabMenuLayout'
   | 'museModePolicy'
+  | 'customAcpPresets'
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
   hostNotifications?: Partial<HostNotificationSettings>

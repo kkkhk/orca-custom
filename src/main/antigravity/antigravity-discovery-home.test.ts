@@ -94,7 +94,14 @@ function connect(launch: ProviderProcessLaunch) {
     const configPath = join(home, 'config', 'config.json')
     const hasConfigGateway =
       existsSync(configPath) && Boolean(JSON.parse(readFileSync(configPath, 'utf8')).gateway?.url)
-    if (existsSync(join(data, 'antigravity-oauth-token')) || hasConfigGateway) {
+    const originHome = launch.env?.HOME
+      ? join(launch.env.HOME, '.gemini', 'antigravity-cli', 'antigravity-oauth-token')
+      : ''
+    if (
+      existsSync(join(data, 'antigravity-oauth-token')) ||
+      (originHome && existsSync(originHome)) ||
+      hasConfigGateway
+    ) {
       child.agent.reply(frame, { sessions: [] })
     } else {
       child.agent.fail(frame, -32000, 'Authentication required')
@@ -105,9 +112,13 @@ function connect(launch: ProviderProcessLaunch) {
     const key =
       existsSync(join(data, 'settings.json')) &&
       JSON.parse(readFileSync(join(data, 'settings.json'), 'utf8')).auth?.type === 'gemini-api-key'
+    const originHome = launch.env?.HOME
+      ? join(launch.env.HOME, '.gemini', 'antigravity-cli', 'antigravity-oauth-token')
+      : ''
     if (
       !(key && launch.env?.GEMINI_API_KEY) &&
-      !existsSync(join(data, 'antigravity-oauth-token'))
+      !existsSync(join(data, 'antigravity-oauth-token')) &&
+      !(originHome && existsSync(originHome))
     ) {
       child.agent.fail(frame, -32000, 'Authentication required')
       return
@@ -601,23 +612,11 @@ function unifiedHost() {
   return { data, staged }
 }
 
-it('stages a file-store host’s unified login with its app-data flag, never by the desktop flag', async () => {
+it('never stages plaintext OAuth token files or unified token markers into temp discovery homes', async () => {
   const { data, staged } = unifiedHost()
   const fileStore = { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' }
-  expect(await staged(fileStore)).toEqual(['antigravity-oauth-token'])
+  expect(await staged(fileStore)).toEqual([])
   writeFileSync(join(data, 'antigravity-oauth-token-unified-session'), '')
-  expect(await staged(fileStore)).toEqual([
-    'antigravity-oauth-token-unified',
-    'antigravity-oauth-token-unified-session'
-  ])
+  expect(await staged(fileStore)).toEqual([])
+  expect(await staged({})).toEqual([])
 })
-
-// Linux CI hosts without a session bus or in containers are file-store hosts.
-it.skipIf(process.platform === 'linux')(
-  'stages a keyring host’s unified login by its ~/.gemini flag, with no app-data flag',
-  async () => {
-    const { data, staged } = unifiedHost()
-    writeFileSync(join(data, 'antigravity-oauth-token-unified-session'), '')
-    expect(await staged({})).toEqual(['antigravity-oauth-token-unified'])
-  }
-)

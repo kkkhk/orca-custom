@@ -80,3 +80,36 @@ export function hostFolderAccountBinding(
     }
   }
 }
+
+/**
+ * 通用隔离配置目录绑定工厂：
+ * 为自定义 ACP 预设与多区 Harness 统一生成基于环境变量的独立配置根目录绑定，
+ * 避免不同区域或不同 CLI 预设共用同一配置路径导致凭证或配置互相污染。
+ */
+export function isolatedConfigDirBinding(options: {
+  envVar: string
+  defaultRelativePath: string | ((homePath: string, env: NodeJS.ProcessEnv) => string)
+  additionalEnv?: (configPath: string, env: NodeJS.ProcessEnv) => Record<string, string>
+  recordsLaunchHome?: boolean
+}): AcpAccountBinding {
+  const { defaultRelativePath } = options
+  const resolver =
+    typeof defaultRelativePath === 'function'
+      ? defaultRelativePath
+      : (homePath: string) => join(homePath, ...defaultRelativePath.split(/[\\/]+/))
+  const base = directoryAccountBinding(options.envVar, resolver)
+  return {
+    ...base,
+    ...(options.recordsLaunchHome ? { recordsLaunchHome: true } : {}),
+    environment: (home, env) => {
+      const next = base.environment(home, env)
+      if (!options.additionalEnv || !isLegacyAgentSessionAccountHome(home)) {
+        return next
+      }
+      return {
+        ...next,
+        ...options.additionalEnv(home.path, next)
+      }
+    }
+  }
+}

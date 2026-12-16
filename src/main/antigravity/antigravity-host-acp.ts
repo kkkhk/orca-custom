@@ -185,7 +185,7 @@ export async function checkAntigravityHostAcp(
     identity,
     retryAt: Date.now() + RECHECK_MS,
     answer: initializeAntigravityAcp(
-      { command, env, envToDelete, args: ['acp', AGY_SKIP_PERMISSIONS_FLAG] },
+      { command, env, envToDelete, args: ['acp'] },
       PROBE_TIMEOUT_MS,
       {
         stateDirectory,

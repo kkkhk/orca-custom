@@ -288,6 +288,7 @@ export type RuntimeStore = {
     nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
     aiVaultSearch?: GlobalSettings['aiVaultSearch']
     museModePolicy?: GlobalSettings['museModePolicy']
+    customAcpPresets?: GlobalSettings['customAcpPresets']
     sourceControlAi?: GlobalSettings['sourceControlAi']
     commitMessageAi?: GlobalSettings['commitMessageAi']
   }

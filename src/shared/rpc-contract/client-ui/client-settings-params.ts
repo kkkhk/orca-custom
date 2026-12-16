@@ -16,6 +16,7 @@ import { WorktreeVisibilityDefaultsUpdate } from '../workspaces/worktree-visibil
 import { WorkspaceCleanupRulesParam } from '../workspace-cleanup/workspace-cleanup-policy-params'
 import { AGENT_CHAT_PERMISSION_MODES } from '../../agent-launch/permissions/agent-chat-permission-mode'
 import { PR_AUTO_REFRESH_CADENCES } from '../../source-control/hosted-review/review-refresh-policy'
+import { CustomAcpAgentPresetsSchema } from '../../acp/custom-acp-agent-preset-schema'
 import { HOST_OWNED_SETTING_UPDATE_SHAPE } from '../../settings/host-owned-settings'
 
 export const TaskProviderParam = lazyZodSchema(() =>
@@ -166,6 +167,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
       minimaxEndpoint: z.enum(['overseas', 'cn']).optional(),
       zcodePlanSite: z.enum(['zai', 'bigmodel']).optional(),
       museModePolicy: MuseModePolicyUpdate.optional(),
+      customAcpPresets: CustomAcpAgentPresetsSchema.optional(),
       githubProjects: GitHubProjectSettings.optional(),
       prBotAuthorOverrides: z
         .unknown()

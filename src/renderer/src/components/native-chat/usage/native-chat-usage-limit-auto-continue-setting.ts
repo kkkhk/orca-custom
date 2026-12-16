@@ -9,10 +9,8 @@ import {
   switchDestinationBlock
 } from '../../../../../shared/agent-accounts/switch-destination'
 import { readPausedAccountIds } from '../../../../../shared/settings/paused-accounts'
-import {
-  AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS,
-  type AutomaticAccountSwitchProvider
-} from '../../../../../shared/settings/host-owned-settings'
+import { ACTIVE_AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../../../../../shared/agent-accounts/automatic-switch-providers'
+import type { AutomaticAccountSwitchProvider } from '../../../../../shared/settings/host-owned-settings'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_SETTING_SECTION_ID } from '../../settings/chat/native-chat-usage-limit-continue-setting-target'
 
 // Signed-in host Claude account ids, or none when fewer than two are proven.
@@ -27,7 +25,7 @@ let pendingClaude: {
 export const isAutomaticAccountSwitchProvider = (
   agent: string
 ): agent is AutomaticAccountSwitchProvider =>
-  AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS.some((entry) => entry === agent)
+  ACTIVE_AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS.some((entry) => entry === agent)
 
 const hasTwo = <T>(items: readonly T[] | null | undefined, match: (item: T) => boolean): boolean =>
   (items ?? []).filter(match).length >= 2
