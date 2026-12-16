@@ -6,17 +6,26 @@ import type { AcpDialect } from './acp-dialect'
 const effortOptionsSchema = lazyZodSchema(() =>
   z.array(z.object({ value: z.string().min(1), name: z.string().min(1) })).min(1)
 )
-const toolMetaSchema = lazyZodSchema(() =>
+const toolMetaRecordSchema = lazyZodSchema(() =>
   z.looseObject({
-    _meta: z.looseObject({ 'codebuddy.ai/toolName': z.string().min(1) })
+    'codebuddy.ai/toolName': z.string().min(1).optional(),
+    'codebuddy.cn/toolName': z.string().min(1).optional()
   })
 )
+const toolMetaSchema = lazyZodSchema(() =>
+  z.looseObject({
+    _meta: toolMetaRecordSchema
+  })
+)
+const rawResponseObjectSchema = lazyZodSchema(() => z.looseObject({ exitCode: z.number().int() }))
 const shellResponseSchema = lazyZodSchema(() =>
   z.looseObject({
     rawOutput: z.looseObject({ type: z.literal('text'), text: z.string() }),
     _meta: z.looseObject({
-      'codebuddy.ai/toolName': z.literal('Bash'),
-      'codebuddy.ai/rawResponse': z.looseObject({ exitCode: z.number().int() })
+      'codebuddy.ai/toolName': z.string().optional(),
+      'codebuddy.cn/toolName': z.string().optional(),
+      'codebuddy.ai/rawResponse': rawResponseObjectSchema.optional(),
+      'codebuddy.cn/rawResponse': rawResponseObjectSchema.optional()
     })
   })
 )
@@ -26,6 +35,16 @@ const skillMetaSchema = lazyZodSchema(() =>
 const steerReplySchema = lazyZodSchema(() =>
   z.looseObject({ steered: z.boolean(), reason: z.string().optional() })
 )
+
+function readCodeBuddyMetaToolName(meta: z.infer<typeof toolMetaRecordSchema>): string | undefined {
+  return meta['codebuddy.ai/toolName'] ?? meta['codebuddy.cn/toolName']
+}
+
+function readCodeBuddyRawResponse(
+  meta: z.infer<typeof shellResponseSchema>['_meta']
+): { exitCode: number } | undefined {
+  return meta['codebuddy.ai/rawResponse'] ?? meta['codebuddy.cn/rawResponse']
+}
 
 const SHELL_TAIL = /\nExit Code: -?\d+\nSignal: [^\n]*$/u
 const STDOUT = 'Stdout: '
@@ -58,13 +77,15 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
     return rest
   }
   const shell = shellResponseSchema.safeParse(update).data
+  const toolName = shell ? readCodeBuddyMetaToolName(shell._meta) : undefined
+  const rawResponse = shell ? readCodeBuddyRawResponse(shell._meta) : undefined
   const streams = shell ? shellStreams(shell.rawOutput.text) : null
-  if (!shell || !streams) {
+  if (!shell || toolName !== 'Bash' || !rawResponse || !streams) {
     return update
   }
   // A Bash result is one text record (`Stdout: …\nStderr: …\nExit Code: N\nSignal: …`), repeated
   // as a text block when the call fails, and reported completed whatever its exit code.
-  const { exitCode } = shell._meta['codebuddy.ai/rawResponse']
+  const { exitCode } = rawResponse
   return {
     ...update,
     status: exitCode === 0 ? update.status : 'failed',
@@ -119,7 +140,10 @@ export const CODEBUDDY_ACP_DIALECT: AcpDialect = {
   },
   normalizeToolUpdate,
   // Titles carry the call's input (`` `ls` ``); the tool itself is in `_meta`.
-  toolName: (update) => toolMetaSchema.safeParse(update).data?._meta['codebuddy.ai/toolName'],
+  toolName: (update) => {
+    const meta = toolMetaSchema.safeParse(update).data?._meta
+    return meta ? readCodeBuddyMetaToolName(meta) : undefined
+  },
   skillDescription: (command) =>
     skillMetaSchema.safeParse(command).success ? command.description : null,
   // A finished background command starts a turn of its own to report it.

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { HandlerContext } from '../dispatch/dispatch'
-import { BOT_IMPORT_HANDLERS } from './bot-import'
+import { BOT_IMPORT_HANDLERS, formatBotImportSources } from './bot-import'
 
 let dir: string
 
@@ -80,4 +80,32 @@ it('reads a bot file that Windows PowerShell saved as UTF-16', async () => {
   })
 
   expect(write).toHaveBeenCalledWith('Be kind.\n\n')
+})
+
+it('formats WorkBuddy sources and compatibility warnings explicitly', () => {
+  const formatted = formatBotImportSources([
+    {
+      app: 'workbuddy',
+      home: '~/.workbuddy',
+      bots: [
+        {
+          agent: 'user-5bfe3474-personal',
+          name: 'WorkBuddy Personal',
+          path: '~/.workbuddy/user-5bfe3474-personal',
+          absolutePath: '/home/demo/.workbuddy/user-5bfe3474-personal',
+          compatibilityWarnings: [
+            {
+              field: 'schedules',
+              category: 'changed',
+              reason: 'WorkBuddy schedules will be recreated as paused Orca automations for review.'
+            }
+          ]
+        }
+      ]
+    }
+  ])
+
+  expect(formatted).toContain('WorkBuddy (~/.workbuddy)')
+  expect(formatted).toContain('[compatibility:changed] schedules')
+  expect(formatBotImportSources([])).toContain('WorkBuddy')
 })

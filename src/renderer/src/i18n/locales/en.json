@@ -1254,7 +1254,8 @@
         "gitBlameToggleDescription": "See who last changed the current line and when. Click to open the commit.",
         "antigravityToggleDescription": "Subscription usage for the active workspace.",
         "deepseekToggleDescription": "Prepaid API balance.",
-        "copilotToggleDescription": "AI credits remaining on your Copilot CLI account."
+        "copilotToggleDescription": "AI credits remaining on your Copilot CLI account.",
+        "codebuddyToggleDescription": "Read-only Global and CN quota buckets from local CodeBuddy CLI credentials."
       },
       "menuBarIcon": {
         "description": "Access Orca and check activity from the macOS menu bar.",
@@ -3913,7 +3914,8 @@
           "jcode_label": "Jcode",
           "reasonix_label": "Reasonix",
           "doubao_label": "Doubao",
-          "minimax_code_label": "MiniMax Code"
+          "minimax_code_label": "MiniMax Code",
+          "codebuddy_cn_label": "CodeBuddy China"
         },
         "skill": {
           "cli": {
@@ -7489,7 +7491,8 @@
             "claudeUseMultiKindTooltip_one": "Uses 1 of {{count}} reset",
             "claudeUseMultiKindTooltip_other": "Uses 1 of {{count}} resets",
             "claudeLimitResetsAvailable_one": "{{count}} reset available",
-            "claudeLimitResetsAvailable_other": "{{count}} resets available"
+            "claudeLimitResetsAvailable_other": "{{count}} resets available",
+            "codebuddyUsageMenu": "CodeBuddy Usage"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connect an account",
@@ -7723,7 +7726,12 @@
             },
             "rateLimitResetsAvailable_one": "{{count}} reset available",
             "rateLimitResetsAvailable_other": "{{count}} resets available",
-            "remoteOwnerManagedByDesktop": "Accounts for {{server}} are managed by its host desktop."
+            "remoteOwnerManagedByDesktop": "Accounts for {{server}} are managed by its host desktop.",
+            "codebuddy": {
+              "expired": {
+                "message": "Run codebuddy in a terminal on the computer running Orca and sign in again, then retry usage."
+              }
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH Host"
@@ -8147,7 +8155,8 @@
           "85457c02fe": "Claude",
           "b2cf4310ce": "Overview",
           "grokUsageTab": "Grok",
-          "trackingSince": "Tracking since {{value0}}"
+          "trackingSince": "Tracking since {{value0}}",
+          "codebuddyUsageTab": "CodeBuddy"
         },
         "UsageOverviewPane": {
           "33f7b043d2": "Providers",
@@ -8168,7 +8177,8 @@
           "noLocalUsageYet": "No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.",
           "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
           "sessionCount_one": "{{formatted}} session",
-          "sessionCount_other": "{{formatted}} sessions"
+          "sessionCount_other": "{{formatted}} sessions",
+          "codebuddySummaryTitle": "CodeBuddy read-only quota"
         },
         "share": {
           "card": {
@@ -8206,7 +8216,9 @@
             "d6e9f0a1b2": "credits",
             "a3b6c7d8e9": "grok usage",
             "9f2a3b4c5d": "xai",
-            "museKeyword": "muse"
+            "museKeyword": "muse",
+            "codebuddyKeyword": "codebuddy",
+            "workbuddyKeyword": "workbuddy"
           }
         },
         "usage": {
@@ -8282,6 +8294,14 @@
           "remoteCaption": "Stats and usage recorded on {{value0}}. Enable and Refresh act on {{value0}}.",
           "tooOldTitle": "{{value0}} can't report usage yet",
           "tooOldBody": "It runs an older version of Orca. Update Orca on {{value0}} to see its token usage here."
+        },
+        "CodeBuddyUsagePane": {
+          "title": "CodeBuddy quota",
+          "errorJoin": " • {{value0}}",
+          "refreshAria": "Refresh CodeBuddy quota",
+          "refresh": "Refresh",
+          "emptyDescription": "Read-only quota from local CodeBuddy Global (~/.codebuddy) and CodeBuddy China (~/.codebuddy-cn) CLI credentials. Sign in via codebuddy or codebuddy-cn in your terminal to display regional quotas.",
+          "readOnlyNotice": "Strictly read-only: Orca never refreshes or writes back your local CodeBuddy login credentials."
         }
       },
       "sparse": {
@@ -12897,7 +12917,11 @@
                 "github": "github",
                 "aic": "ai credits"
               }
-            }
+            },
+            "codebuddyTitle": "CodeBuddy usage",
+            "codebuddyDescription": "Show read-only CodeBuddy Global and China quota usage in the status bar.",
+            "codebuddy": "codebuddy",
+            "workbuddy": "workbuddy"
           }
         },
         "auto": {
@@ -32355,7 +32379,7 @@
       "defaultProfile": "default profile",
       "profile": "profile",
       "agent": "agent",
-      "noneFoundNote": "No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes) or OpenBot.",
+      "noneFoundNote": "No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes), OpenBot or WorkBuddy (~/.workbuddy).",
       "menu": "Import from another app…",
       "exportNotOnServer": "Export folders on this computer can’t go to {{host}} yet. Copy the folder to {{host}}, or create the bot here.",
       "nameAnother": "Name a new bot",
@@ -32370,7 +32394,11 @@
       "import": "Import",
       "importing": "Importing…",
       "fromExport": "From export",
-      "back": "Back"
+      "back": "Back",
+      "compatibilityWarningsTitle": "Compatibility notice ({{count}} items require review or stay behind)",
+      "workspace": "workspace",
+      "warningCategoryChanged": "changed",
+      "warningCategoryStays": "stays"
     },
     "composio": {
       "connectedAs": "Connected as {{label}}",

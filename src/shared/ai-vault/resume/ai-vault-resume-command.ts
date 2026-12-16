@@ -240,6 +240,7 @@ function buildAgentResumeInvocation(
       return `${baseCommand} --id ${sessionArg}`
     case 'qoder':
     case 'codebuddy':
+    case 'codebuddy-cn':
     case 'claude':
     case 'zcode':
     case 'cursor':

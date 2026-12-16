@@ -74,6 +74,12 @@ export function resolveProviderUsagePolicy(
         : 'disabled'
     case 'muse':
       return isTuiAgentEnabled('muse', disabled) && usageSurfaceShown ? 'enabled' : 'disabled'
+    case 'codebuddy':
+      return (isTuiAgentEnabled('codebuddy', disabled) ||
+        isTuiAgentEnabled('codebuddy-cn', disabled)) &&
+        usageSurfaceShown
+        ? 'enabled'
+        : 'disabled'
     case 'minimax':
     case 'deepseek':
       return usageSurfaceShown ? 'enabled' : 'disabled'

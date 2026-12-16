@@ -43,6 +43,7 @@ const jsonLog: LogFileResolver = (filePath) => (/\.json$/i.test(filePath) ? file
 const logFileResolvers = {
   claude: jsonlLog,
   codebuddy: jsonlLog,
+  'codebuddy-cn': jsonlLog,
   qoder: jsonlLog,
   codex: jsonlLog,
   hermes: () => null,

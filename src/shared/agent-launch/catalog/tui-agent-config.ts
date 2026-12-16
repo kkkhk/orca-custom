@@ -58,6 +58,9 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   // Why: their commander parsers read a dash-leading prompt (`- [ ] fix …`) as an unknown option.
   // prettier-ignore
   codebuddy: { detectCmd: 'codebuddy', detectCmdAliases: ['cbc'], promptInjectionMode: 'argv', argvPromptSeparator: '--' },
+  // 国内版与国际版共用 codebuddy 二进制，排在 codebuddy 之后以保持无标签终端归属兼容
+  // prettier-ignore
+  'codebuddy-cn': { detectCmd: 'codebuddy', detectCmdAliases: ['cbc'], promptInjectionMode: 'argv', argvPromptSeparator: '--' },
   // prettier-ignore
   openclaude: { detectCmd: 'openclaude', promptInjectionMode: 'argv', argvPromptSeparator: '--', draftPromptFlag: '--prefill' },
   codex: {

@@ -32,11 +32,12 @@ export type CodebuddySessionParseState = {
 
 export function createCodebuddySessionParseState(
   file: FileWithMtime,
-  messages?: TranscriptMessageSink
+  messages?: TranscriptMessageSink,
+  agent: 'codebuddy' | 'codebuddy-cn' = 'codebuddy'
 ): CodebuddySessionParseState {
   return {
     accumulator: createAccumulator({
-      agent: 'codebuddy',
+      agent,
       file,
       sessionId: sessionIdFromFileName(file.path),
       messages
@@ -168,21 +169,23 @@ function codebuddyResumeStateFromParseState(
 
 export function createCodebuddySessionResumeState(
   file: FileWithMtime,
-  messages?: TranscriptMessageSink
+  messages?: TranscriptMessageSink,
+  agent: 'codebuddy' | 'codebuddy-cn' = 'codebuddy'
 ): ResumableSessionParseState {
-  return codebuddyResumeStateFromParseState(createCodebuddySessionParseState(file, messages))
+  return codebuddyResumeStateFromParseState(createCodebuddySessionParseState(file, messages, agent))
 }
 
 export async function parseCodebuddySessionFile(
   file: FileWithMtime,
   platform: NodeJS.Platform = process.platform,
-  messages?: TranscriptMessageSink
+  messages?: TranscriptMessageSink,
+  agent: 'codebuddy' | 'codebuddy-cn' = 'codebuddy'
 ): Promise<AiVaultSession | null> {
   const lines = createInterface({
     input: openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan'),
     crlfDelay: Infinity
   })
-  return parseCodebuddySessionLines({ file, lines, platform, messages })
+  return parseCodebuddySessionLines({ file, lines, platform, messages, agent })
 }
 
 async function parseCodebuddySessionLines(args: {
@@ -191,8 +194,9 @@ async function parseCodebuddySessionLines(args: {
   platform: NodeJS.Platform
   options?: ParserSessionOptions
   messages?: TranscriptMessageSink
+  agent?: 'codebuddy' | 'codebuddy-cn'
 }): Promise<AiVaultSession | null> {
-  const state = createCodebuddySessionParseState(args.file, args.messages)
+  const state = createCodebuddySessionParseState(args.file, args.messages, args.agent)
   for await (const line of args.lines) {
     consumeCodebuddySessionLine(state, line)
   }

@@ -43,5 +43,6 @@ export const MOBILE_AGENT_ICON_ASSETS: Partial<Record<TuiAgent, ImageSourcePropT
   jcode: 39,
   reasonix: 40,
   'minimax-code': 41,
-  doubao: 42
+  doubao: 42,
+  'codebuddy-cn': 43
 }

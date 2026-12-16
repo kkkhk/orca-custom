@@ -3,8 +3,8 @@ import { ZCODE_PLAN_SITE_BASE_URLS } from '../../../shared/agent-accounts/usage-
 import { RateLimitServiceProviderCycles } from './service-provider-cycles'
 import { runCopilotOnlyUsageCycle } from './service-copilot-usage-fetch'
 import { applyOpenCodeGoApiKeyErrorFallback } from './opencode-go-credential-fallback'
-import { fetchDeepSeekFromConfig, hashDeepSeekConfig } from './service-deepseek-usage-fetch'
-import { settleSiblingProviderResult } from './service-sibling-provider-result'
+import { executeDeepSeekOnlyCycle } from './service-deepseek-usage-fetch'
+import { executeCodeBuddyOnlyCycle } from './service-codebuddy-usage-fetch'
 
 function hasKnownProvenanceChange(
   previous: ProviderRateLimits | null,
@@ -265,40 +265,42 @@ export abstract class RateLimitServiceExplicitProviderCycles extends RateLimitSe
     signal: AbortSignal,
     options?: { force?: boolean }
   ): Promise<void> {
-    if (signal.aborted || (!options?.force && !this.isProviderUsageEnabled('deepseek'))) {
-      return
-    }
     const providerSignal = this.providerUsageAbortSignal('deepseek')
-    const fetchSignal = options?.force ? signal : AbortSignal.any([signal, providerSignal])
-    const genAtStart = this.deepseekFetchGeneration
-    const resolved = await this.resolveDeepSeekConfig()
-    const stillValid = () =>
-      !signal.aborted &&
-      (options?.force || (!providerSignal.aborted && this.isProviderUsageEnabled('deepseek')))
-    if (!stillValid() || genAtStart !== this.deepseekFetchGeneration) {
-      return
-    }
-    const nextHash = hashDeepSeekConfig(resolved)
-    const configChanged = nextHash !== this.lastDeepSeekConfigHash
-    if (configChanged) {
-      this.lastDeepSeekConfigHash = nextHash
-      this.deepseekFetchGeneration += 1
-    }
-    const generation = this.deepseekFetchGeneration
-    const previous = this.state.deepseek
-    this.updateState({
-      ...this.state,
-      deepseek: this.withFetchingStatus(configChanged ? null : previous, 'deepseek')
+    await executeDeepSeekOnlyCycle({
+      signal,
+      force: options?.force,
+      isEnabled: () => this.isProviderUsageEnabled('deepseek'),
+      providerSignal,
+      getGeneration: () => this.deepseekFetchGeneration,
+      bumpGeneration: (nextHash) => {
+        this.lastDeepSeekConfigHash = nextHash
+        this.deepseekFetchGeneration += 1
+      },
+      getLastHash: () => this.lastDeepSeekConfigHash,
+      resolveConfig: () => this.resolveDeepSeekConfig(),
+      getPrevious: () => this.state.deepseek,
+      withFetchingStatus: (prev) => this.withFetchingStatus(prev, 'deepseek'),
+      updateDeepSeek: (deepseek) => this.updateState({ ...this.state, deepseek }),
+      trackFailureStreak: (reading) => this.trackActiveFailureStreak('deepseek', reading),
+      applyStalePolicy: (fresh, prev) => this.applyStalePolicy(fresh, prev)
     })
-    const settled = await fetchDeepSeekFromConfig(resolved, fetchSignal)
-    if (!stillValid() || generation !== this.deepseekFetchGeneration) {
-      return
-    }
-    const deepseek = settleSiblingProviderResult('deepseek', settled)
-    this.trackActiveFailureStreak('deepseek', deepseek)
-    this.updateState({
-      ...this.state,
-      deepseek: configChanged ? deepseek : this.applyStalePolicy(deepseek, previous)
+  }
+
+  protected async runFetchCodeBuddyOnlyCycle(
+    signal: AbortSignal,
+    options?: { force?: boolean }
+  ): Promise<void> {
+    const providerSignal = this.providerUsageAbortSignal('codebuddy')
+    await executeCodeBuddyOnlyCycle({
+      signal,
+      force: options?.force,
+      isEnabled: () => this.isProviderUsageEnabled('codebuddy'),
+      providerSignal,
+      getPrevious: () => this.state.codebuddy,
+      withFetchingStatus: (previous) => this.withFetchingStatus(previous, 'codebuddy'),
+      updateCodeBuddy: (codebuddy) => this.updateState({ ...this.state, codebuddy }),
+      trackFailureStreak: (reading) => this.trackActiveFailureStreak('codebuddy', reading),
+      applyStalePolicy: (fresh, previous) => this.applyStalePolicy(fresh, previous)
     })
   }
 }

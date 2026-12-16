@@ -116,6 +116,11 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     return this.getState()
   }
 
+  async refreshCodeBuddy(): Promise<RateLimitState> {
+    await this.fetchCodeBuddyOnly({ force: true })
+    return this.getState()
+  }
+
   setClaudeOAuthUsageEnabledResolver(resolver: ClaudeOAuthUsageEnabledResolver): void {
     this.claudeOAuthUsageEnabledResolver = resolver
   }

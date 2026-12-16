@@ -1,11 +1,11 @@
 // What an importing bot may read of another app's files: names on the never-read list are refused. Lines
 // that look like they hold a secret are left out by redactBotText (shared/bots/bot-text-scan).
 
-/** Files and folders that hold keys, logins or chat history in OpenClaw, Hermes and OpenBot. */
+/** Files and folders that hold keys, logins or chat history in OpenClaw, Hermes, OpenBot and WorkBuddy. */
 const NEVER_READ_NAME =
-  /^(\.env.*|auth\.json|(openclaw|clawdbot|moltbot)\.json|config\.ya?ml|auth-profiles.*|.*\.(pem|key|p12|keychain|keychain-db|sqlite|db|db-wal|db-shm)|.*(secret|token|credential|password).*)$/i
+  /^(\.env.*|auth\.json|(openclaw|clawdbot|moltbot)\.json|config\.ya?ml|auth-profiles.*|keyblob|device-id(\.machine)?|login-device-nonce|qimei-cache\.json|user-state\.json|.*\.(pem|key|p12|keychain|keychain-db|sqlite|db|db-wal|db-shm)|.*(secret|token|credential|password).*)$/i
 const NEVER_READ_FOLDER =
-  /^(credentials|devices|identity|sessions|vault|mcp-tokens|logs|sandboxes|codex-home|\.git|node_modules)$/i
+  /^(credentials|devices|identity|sessions|vault|mcp-tokens|logs|sandboxes|codex-home|local_storage|security|wbipc|\.git|node_modules)$/i
 
 /** Why a path may not be read, or null when it may. */
 export function botImportReadRefusal(path: string): string | null {

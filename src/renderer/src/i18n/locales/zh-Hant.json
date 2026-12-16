@@ -1269,7 +1269,8 @@
         "gitBlameToggleDescription": "查看目前這一行最後由誰在何時變更。點選即可開啟提交。",
         "antigravityToggleDescription": "目前工作區的訂閱用量。",
         "deepseekToggleDescription": "預付 API 餘額。",
-        "copilotToggleDescription": "你的 Copilot CLI 帳戶剩餘的 AI 額度。"
+        "copilotToggleDescription": "你的 Copilot CLI 帳戶剩餘的 AI 額度。",
+        "codebuddyToggleDescription": "來自本地 CodeBuddy CLI 憑證的唯讀國際版與中國版額度分桶。"
       },
       "menuBarIcon": {
         "description": "從 macOS 選單列開啟 Orca 並查看活動。",
@@ -3893,7 +3894,8 @@
           "jcode_label": "Jcode",
           "minimax_code_label": "MiniMax Code",
           "reasonix_label": "Reasonix",
-          "doubao_label": "Doubao"
+          "doubao_label": "Doubao",
+          "codebuddy_cn_label": "CodeBuddy 中國版"
         },
         "skill": {
           "cli": {
@@ -7464,7 +7466,8 @@
             "claudeUseMultiKindTooltip_one": "使用 {{count}} 次重設中的 1 次",
             "claudeUseMultiKindTooltip_other": "使用 {{count}} 次重設中的 1 次",
             "claudeLimitResetsAvailable_one": "可重設 {{count}} 次",
-            "claudeLimitResetsAvailable_other": "可重設 {{count}} 次"
+            "claudeLimitResetsAvailable_other": "可重設 {{count}} 次",
+            "codebuddyUsageMenu": "CodeBuddy 用量"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "連結帳戶",
@@ -7698,7 +7701,12 @@
               }
             },
             "rateLimitResetsAvailable_one": "可重設速率限制 {{count}} 次",
-            "remoteOwnerManagedByDesktop": "{{server}} 的帳戶由其主機桌面版管理。"
+            "remoteOwnerManagedByDesktop": "{{server}} 的帳戶由其主機桌面版管理。",
+            "codebuddy": {
+              "expired": {
+                "message": "請在執行 Orca 的電腦終端機中執行 codebuddy 重新登入，然後重試讀取用量。"
+              }
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH 主機"
@@ -8122,7 +8130,8 @@
           "85457c02fe": "Claude",
           "b2cf4310ce": "概覽",
           "grokUsageTab": "Grok",
-          "trackingSince": "自 {{value0}} 開始追蹤"
+          "trackingSince": "自 {{value0}} 開始追蹤",
+          "codebuddyUsageTab": "CodeBuddy"
         },
         "UsageOverviewPane": {
           "33f7b043d2": "供應商",
@@ -8143,7 +8152,8 @@
           "noLocalUsageYet": "目前尚未找到本機 Claude、Codex、OpenCode 或 Muse 用量。下一次代理程式工作階段寫入 Token 記錄後，這裡就會顯示資料。",
           "providersEnabledWithData": "{{enabled}} 個已啟用 - {{withData}} 個有資料",
           "sessionCount_other": "{{formatted}} 個工作階段",
-          "sessionCount_one": "{{formatted}} 個工作階段"
+          "sessionCount_one": "{{formatted}} 個工作階段",
+          "codebuddySummaryTitle": "CodeBuddy 唯讀額度"
         },
         "share": {
           "card": {
@@ -8181,7 +8191,9 @@
             "d6e9f0a1b2": "額度",
             "a3b6c7d8e9": "grok 用量",
             "9f2a3b4c5d": "xai",
-            "museKeyword": "muse"
+            "museKeyword": "muse",
+            "codebuddyKeyword": "codebuddy",
+            "workbuddyKeyword": "workbuddy"
           }
         },
         "usage": {
@@ -8257,6 +8269,14 @@
           "remoteCaption": "記錄於 {{value0}} 的統計與用量。「啟用」和「重新整理」會作用於 {{value0}}。",
           "tooOldTitle": "{{value0}} 目前還無法回報用量",
           "tooOldBody": "它執行的是舊版 Orca。請更新 {{value0}} 上的 Orca，才能在這裡查看其 token 用量。"
+        },
+        "CodeBuddyUsagePane": {
+          "title": "CodeBuddy 額度",
+          "errorJoin": " • {{value0}}",
+          "refreshAria": "重新整理 CodeBuddy 額度",
+          "refresh": "重新整理",
+          "emptyDescription": "從本地 CodeBuddy 國際版（~/.codebuddy）與中國版（~/.codebuddy-cn）CLI 憑證唯讀獲取額度。請在終端機使用 codebuddy 或 codebuddy-cn 登入後顯示對應區域額度。",
+          "readOnlyNotice": "嚴格唯讀：Orca 絕不刷新或寫回您本地的 CodeBuddy 登入憑證。"
         }
       },
       "sparse": {
@@ -12872,7 +12892,11 @@
                 "github": "github",
                 "aic": "AI 額度"
               }
-            }
+            },
+            "codebuddyTitle": "CodeBuddy 用量",
+            "codebuddyDescription": "在狀態列顯示唯讀 CodeBuddy 國際版與中國版額度用量。",
+            "codebuddy": "codebuddy",
+            "workbuddy": "workbuddy"
           }
         },
         "auto": {
@@ -33151,7 +33175,7 @@
       "defaultProfile": "預設設定檔",
       "profile": "設定檔",
       "agent": "代理程式",
-      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）或 OpenBot 中沒有找到機器人。",
+      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）、OpenBot 或 WorkBuddy（~/.workbuddy）中沒有找到機器人。",
       "menu": "從其他應用程式匯入…",
       "exportNotOnServer": "這台電腦上的匯出資料夾目前還無法傳到 {{host}}。請將資料夾複製到 {{host}}，或在這裡建立機器人。",
       "nameAnother": "為新機器人命名",
@@ -33166,7 +33190,11 @@
       "import": "匯入",
       "importing": "匯入中…",
       "fromExport": "使用匯出資料",
-      "back": "返回"
+      "back": "返回",
+      "compatibilityWarningsTitle": "相容性提示（{{count}} 項需確認或保留在原應用程式）",
+      "workspace": "工作區",
+      "warningCategoryChanged": "已調整",
+      "warningCategoryStays": "保留在原應用程式"
     },
     "composio": {
       "connectedAs": "已以 {{label}} 身分連線",

@@ -8218,7 +8218,7 @@
       "lookingOn": "Looking on {{host}}…",
       "foundOn": "{{count}} found on {{host}}",
       "otherApp": "Another app…",
-      "noneFoundNote": "No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes) or OpenBot.",
+      "noneFoundNote": "No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes), OpenBot or WorkBuddy (~/.workbuddy).",
       "sendStep": "Send your old bot this message",
       "copyAgain": "Copy again",
       "copyMessage": "Copy message",
@@ -9495,6 +9495,11 @@
             "deepseek": {
               "expired": {
                 "apiKey": "DeepSeek API key was rejected. Replace it in Settings."
+              }
+            },
+            "codebuddy": {
+              "expired": {
+                "message": "Run codebuddy in a terminal on the computer running Orca and sign in again, then retry usage."
               }
             }
           },

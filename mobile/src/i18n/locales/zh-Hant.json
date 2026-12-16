@@ -8662,7 +8662,7 @@
       "rowDetail": "{{app}} {{kind}}",
       "bringOver": "遷移過來",
       "otherApp": "其他應用程式…",
-      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）或 OpenBot 中沒有找到機器人。",
+      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）、OpenBot 或 WorkBuddy（~/.workbuddy）中沒有找到機器人。",
       "sendStep": "把這則訊息傳給舊機器人",
       "copyMessage": "複製訊息",
       "seeMessage": "檢視訊息",

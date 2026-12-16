@@ -28,7 +28,10 @@ export function resumableStateFactoryFor(
     case 'qoder':
       return (messages) => createQoderSessionResumeState(candidate.file, messages)
     case 'codebuddy':
-      return (messages) => createCodebuddySessionResumeState(candidate.file, messages)
+      return (messages) => createCodebuddySessionResumeState(candidate.file, messages, 'codebuddy')
+    case 'codebuddy-cn':
+      return (messages) =>
+        createCodebuddySessionResumeState(candidate.file, messages, 'codebuddy-cn')
     case 'codex':
       return (messages) =>
         createSnapshottableCodexResumeState(candidate.file, candidate.codexHome, messages)

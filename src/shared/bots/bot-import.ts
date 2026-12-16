@@ -7,13 +7,14 @@ import { type BotSharedFrom, botShareKickoff } from './bot-shared-from'
 import { botTemplate, botTemplateKickoff } from './bot-templates'
 import { getRuntimePathBasename } from '../file-access/cross-platform-path'
 
-export const BOT_IMPORT_APPS = ['openclaw', 'hermes', 'openbot', 'export'] as const
+export const BOT_IMPORT_APPS = ['openclaw', 'hermes', 'openbot', 'workbuddy', 'export'] as const
 export type BotImportApp = (typeof BOT_IMPORT_APPS)[number]
 
 export const BOT_IMPORT_APP_LABELS: Record<BotImportApp, string> = {
   openclaw: 'OpenClaw',
   hermes: 'Hermes',
   openbot: 'OpenBot',
+  workbuddy: 'WorkBuddy',
   export: 'another app'
 }
 
@@ -99,6 +100,14 @@ export function botFirstKickoff(bot: {
   return template ? botTemplateKickoff(template) : BOT_CREATED_KICKOFF
 }
 
+/** 导入预览中提示的不兼容或需要调整的字段说明，避免静默丢弃。 */
+export type BotImportCompatibilityWarning = {
+  field: string
+  category: 'changed' | 'stays'
+  reason: string
+  sourcePath?: string
+}
+
 /** A bot found in another app on this computer. */
 export type BotImportCandidate = {
   /** The old bot's id in its app. */
@@ -110,6 +119,8 @@ export type BotImportCandidate = {
   absolutePath: string
   /** The Orca bot an earlier import made from it, while that bot still exists. */
   importedAs?: { botId: string; name: string }
+  /** 导入兼容性提示（如 WorkBuddy 不兼容字段或损坏配置文件）。 */
+  compatibilityWarnings?: BotImportCompatibilityWarning[]
 }
 
 /** An app found on this computer, with the bots in it. */
@@ -118,6 +129,8 @@ export type BotImportSource = {
   /** The app's folder, with the home folder as `~`. */
   home: string
   bots: BotImportCandidate[]
+  /** 源应用级别的兼容性警告（如公共配置文件异常或无法迁移的扩展配置）。 */
+  compatibilityWarnings?: BotImportCompatibilityWarning[]
 }
 
 /** The first-bot nudge's line: OpenClaw's bots, else Hermes'; the apps with the most users first. */

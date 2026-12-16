@@ -47,6 +47,7 @@ const COPILOT_SESSIONS_DIR = join(
   'session-state'
 )
 const CODEBUDDY_PROJECTS_DIR = join(homedir(), '.codebuddy', 'projects')
+const CODEBUDDY_CN_PROJECTS_DIR = join(homedir(), '.codebuddy-cn', 'projects')
 const ROVO_SESSIONS_DIR = join(homedir(), '.rovodev', 'sessions')
 export function piSessionHistorySessionsDir(): string {
   return normalizeAgentSessionsDir(
@@ -115,6 +116,15 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     ],
     extensions: ['.jsonl'],
     // Nested subagent transcripts are not independent top-level conversations.
+    directoryPredicate: (name) => name !== SUBAGENT_DIR_NAME
+  },
+  'codebuddy-cn': {
+    rootDirs: (options, wslHomeDirs) => [
+      options.codebuddyCnProjectsDir ?? CODEBUDDY_CN_PROJECTS_DIR,
+      ...wslHomeDirs.map((homeDir) => join(homeDir, '.codebuddy-cn', 'projects'))
+    ],
+    extensions: ['.jsonl'],
+    // 国内版与国际版共享解析格式但独立扫描目录，防止同仓会话串号。
     directoryPredicate: (name) => name !== SUBAGENT_DIR_NAME
   },
   codex: {

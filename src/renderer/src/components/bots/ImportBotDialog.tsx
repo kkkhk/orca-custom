@@ -94,6 +94,9 @@ export function ImportBotDialog({
   // A bot imported before starts unnamed: Update it, or name a new bot to make another.
   const name = typedName ?? (pick && !pick.bot.importedAs ? pick.bot.name : '')
   const trimmedName = name.trim()
+  const compatibilityWarnings = pick
+    ? (pick.bot.compatibilityWarnings ?? pick.source.compatibilityWarnings ?? [])
+    : []
   const again = pick?.bot.importedAs && !trimmedName ? pick.bot.importedAs : null
   const existing = again
     ? (readHostBots(hostId).find((bot) => bot.id === again.botId) ?? null)
@@ -315,6 +318,34 @@ export function ImportBotDialog({
             disabled={creating}
           />
         )}
+        {!exporting && compatibilityWarnings.length > 0 ? (
+          <div
+            className="space-y-1.5 rounded-md border border-annotation-highlight/40 bg-annotation-highlight/10 p-2.5 text-xs"
+            data-testid="bot-import-compatibility-warnings"
+          >
+            <p className="font-medium text-foreground">
+              {t(
+                'bots.import.compatibilityWarningsTitle',
+                'Compatibility notice ({{count}} items require review or stay behind)',
+                { count: compatibilityWarnings.length }
+              )}
+            </p>
+            <ul className="max-h-28 space-y-1 overflow-y-auto scrollbar-sleek text-muted-foreground">
+              {compatibilityWarnings.map((warning) => (
+                <li key={`${warning.category}:${warning.field}:${warning.sourcePath ?? ''}`}>
+                  <span className="font-medium text-foreground">
+                    [
+                    {warning.category === 'changed'
+                      ? t('bots.import.warningCategoryChanged', 'changed')
+                      : t('bots.import.warningCategoryStays', 'stays')}
+                    ] {warning.field}:
+                  </span>{' '}
+                  {warning.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {picks.length > 0 ? (
           <button
             type="button"
@@ -338,7 +369,7 @@ export function ImportBotDialog({
               <p className="text-xs text-muted-foreground">
                 {t(
                   'bots.import.noneFoundNote',
-                  'No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes) or OpenBot.'
+                  'No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes), OpenBot or WorkBuddy (~/.workbuddy).'
                 )}
               </p>
             ) : null}

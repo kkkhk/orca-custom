@@ -5,6 +5,7 @@ import { StatCard } from './StatCard'
 import { ClaudeUsagePane } from './ClaudeUsagePane'
 import { CodexUsagePane } from './CodexUsagePane'
 import { GrokUsagePane } from './GrokUsagePane'
+import { CodeBuddyUsagePane } from './CodeBuddyUsagePane'
 import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
@@ -68,7 +69,7 @@ function formatTrackingSince(
   })
 }
 
-type UsageTab = 'overview' | 'claude' | 'codex' | 'opencode' | 'muse' | 'grok'
+type UsageTab = 'overview' | 'claude' | 'codex' | 'opencode' | 'muse' | 'grok' | 'codebuddy'
 
 const USAGE_ANALYTICS_OPTIONS = [
   {
@@ -105,6 +106,12 @@ const USAGE_ANALYTICS_OPTIONS = [
     id: 'grok',
     get label() {
       return translate('auto.components.stats.StatsPane.grokUsageTab', 'Grok')
+    }
+  },
+  {
+    id: 'codebuddy',
+    get label() {
+      return translate('auto.components.stats.StatsPane.codebuddyUsageTab', 'CodeBuddy')
     }
   }
 ] as const satisfies readonly { id: UsageTab; label: string }[]
@@ -150,9 +157,9 @@ function StatsPaneContent({
   const fetchStatsSummary = appStoreActions.fetchStatsSummary
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
-  // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
+  // Grok and CodeBuddy quotas come from this computer's local CLI credentials, so a remote host omits them.
   const usageOptions = hostName
-    ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
+    ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok' && option.id !== 'codebuddy')
     : USAGE_ANALYTICS_OPTIONS
   const activeUsageOption =
     usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
@@ -268,6 +275,8 @@ function StatsPaneContent({
             <OpenCodeUsagePane />
           ) : activeUsageTab === 'muse' ? (
             <MuseUsagePane />
+          ) : activeUsageTab === 'codebuddy' ? (
+            <CodeBuddyUsagePane />
           ) : (
             <GrokUsagePane />
           )}

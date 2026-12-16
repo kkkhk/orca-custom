@@ -1,3 +1,11 @@
+import {
+  applyManagedStatusLine as applyManagedStatusLineImpl,
+  getStatusLineInstallMarkerPath as getStatusLineInstallMarkerPathImpl,
+  getStatusLineSlotState as getStatusLineSlotStateImpl,
+  removeManagedHooksHelper,
+  removeManagedStatusLine as removeManagedStatusLineImpl,
+  type StatusLineSlotState
+} from './claude-status-line-settings'
 import { basename, extname, join, win32 } from 'node:path'
 import {
   buildManagedCommandHook,
@@ -11,7 +19,6 @@ import {
   withPreviousManagedAsync
 } from '../../agent-hooks/installation/commands/managed-hook-command-matching'
 import { getSharedManagedScriptPath } from '../../agent-hooks/installation/scripts/managed-hook-script-path'
-import { isPlainObject } from '../../agent-hooks/installation/configuration/hooks-json-read'
 import { isSafeUnicodeWindowsBatchHookPath } from '../../agent-hooks/installation/commands/windows-hook-command'
 import { wrapWindowsPowerShellEncodedCommand } from '../../agent-hooks/installation/commands/windows-powershell-hook-launcher'
 import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
@@ -30,7 +37,14 @@ import {
 } from './claude-async-permission-request'
 
 export type ClaudeCompatibleHookSettings = {
-  configDirName: '.claude' | '.openclaude' | '.qoder' | '.qoder-cn' | '.qwen' | '.codebuddy'
+  configDirName:
+    | '.claude'
+    | '.openclaude'
+    | '.qoder'
+    | '.qoder-cn'
+    | '.qwen'
+    | '.codebuddy'
+    | '.codebuddy-cn'
   scriptBaseName:
     | 'claude-hook'
     | 'openclaude-hook'
@@ -38,6 +52,7 @@ export type ClaudeCompatibleHookSettings = {
     | 'qoder-cn-hook'
     | 'qwen-code-hook'
     | 'codebuddy-hook'
+    | 'codebuddy-cn-hook'
   usesWindowsCompatLauncher: boolean
   windowsHookShell?: 'powershell'
   /** For agents whose CLI relocates its global settings away from ~/<configDirName>. */
@@ -261,53 +276,32 @@ export function applyManagedHooks(
   return { ...config, hooks: nextHooks }
 }
 
-export type StatusLineSlotState = 'managed' | 'user' | 'empty'
+export type { StatusLineSlotState }
 
-// An empty slot after a prior install is a user opt-out, distinct from a fresh empty slot.
 export function getStatusLineSlotState(
   config: HooksConfig,
   scriptFileName = getStatusLineScriptFileName()
 ): StatusLineSlotState {
-  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
-  const current = config.statusLine
-  const currentCommand =
-    isPlainObject(current) && typeof current.command === 'string' ? current.command : null
-  if (!currentCommand) {
-    return 'empty'
-  }
-  return isManagedCommand(currentCommand) ? 'managed' : 'user'
+  return getStatusLineSlotStateImpl(config, scriptFileName)
 }
 
 export function getStatusLineInstallMarkerPath(settings = CLAUDE_HOOK_SETTINGS): string {
-  return getSharedManagedScriptPath(`${getStatusLineScriptBaseName(settings)}.installed`)
+  return getStatusLineInstallMarkerPathImpl(settings, getStatusLineScriptBaseName)
 }
 
-// A user-owned status line takes precedence over Orca's usage feed.
 export function applyManagedStatusLine(
   config: HooksConfig,
   command: string,
   scriptFileName = getStatusLineScriptFileName()
 ): HooksConfig {
-  if (getStatusLineSlotState(config, scriptFileName) === 'user') {
-    return config
-  }
-  return { ...config, statusLine: { type: 'command', command } }
+  return applyManagedStatusLineImpl(config, command, scriptFileName)
 }
 
 export function removeManagedStatusLine(
   config: HooksConfig,
   scriptFileName = getStatusLineScriptFileName()
 ): { config: HooksConfig; changed: boolean } {
-  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
-  const current = config.statusLine
-  const currentCommand =
-    isPlainObject(current) && typeof current.command === 'string' ? current.command : null
-  if (!currentCommand || !isManagedCommand(currentCommand)) {
-    return { config, changed: false }
-  }
-  const next = { ...config }
-  delete next.statusLine
-  return { config: next, changed: true }
+  return removeManagedStatusLineImpl(config, scriptFileName)
 }
 
 export function removeManagedHooks(
@@ -317,27 +311,5 @@ export function removeManagedHooks(
   config: HooksConfig
   changed: boolean
 } {
-  const nextHooks = { ...config.hooks }
-  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
-  let changed = false
-
-  for (const [eventName, definitions] of Object.entries(nextHooks)) {
-    if (!Array.isArray(definitions)) {
-      continue
-    }
-    const cleaned = removeManagedCommands(definitions, isManagedCommand)
-    if (JSON.stringify(cleaned) !== JSON.stringify(definitions)) {
-      changed = true
-    }
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
-  }
-
-  return {
-    config: { ...config, hooks: nextHooks },
-    changed
-  }
+  return removeManagedHooksHelper(config, scriptFileName)
 }

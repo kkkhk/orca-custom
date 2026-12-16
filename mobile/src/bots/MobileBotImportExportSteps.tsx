@@ -36,7 +36,7 @@ export function MobileBotImportExportSteps(props: {
         <SettingsNote>
           {t(
             'bots.import.noneFoundNote',
-            'No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes) or OpenBot.'
+            'No bots found in OpenClaw (~/.openclaw), Hermes (~/.hermes), OpenBot or WorkBuddy (~/.workbuddy).'
           )}
         </SettingsNote>
       ) : null}

@@ -52,16 +52,21 @@ async function readCardFile<T>(path: string, cwd: string, schema: z.ZodType<T>):
 
 export function formatBotImportSources(sources: readonly BotImportSource[]): string {
   if (sources.length === 0) {
-    return 'No OpenClaw, Hermes or OpenBot bots on this computer.'
+    return 'No OpenClaw, Hermes, OpenBot or WorkBuddy bots on this computer.'
   }
   return sources
     .map((source) =>
       [
         `${BOT_IMPORT_APP_LABELS[source.app]} (${source.home})`,
-        ...source.bots.map(
-          (bot) =>
-            `  ${bot.name}  agent: ${bot.agent}  folder: ${bot.path}${bot.importedAs ? `  imported as ${bot.importedAs.name}` : ''}`
-        )
+        ...(source.compatibilityWarnings ?? []).map(
+          (w) => `  [compatibility:${w.category}] ${w.field}: ${w.reason}`
+        ),
+        ...source.bots.flatMap((bot) => [
+          `  ${bot.name}  agent: ${bot.agent}  folder: ${bot.path}${bot.importedAs ? `  imported as ${bot.importedAs.name}` : ''}`,
+          ...(bot.compatibilityWarnings ?? []).map(
+            (w) => `    [compatibility:${w.category}] ${w.field}: ${w.reason}`
+          )
+        ])
       ].join('\n')
     )
     .join('\n')

@@ -8,6 +8,7 @@ import {
   type BotImportCandidate,
   type BotImportSource
 } from '../../shared/bots/bot-import'
+import { scanWorkBuddyImportSource } from './workbuddy-bot-import-source'
 
 export type BotImportSourcesEnv = {
   home: string
@@ -168,7 +169,12 @@ export async function findBotImportSources(
   input: BotImportSourcesEnv,
   bots: readonly Pick<Bot, 'id' | 'name' | 'importedFrom'>[]
 ): Promise<BotImportSource[]> {
-  const found = await Promise.all([openClaw(input), hermes(input), openBot(input)])
+  const found = await Promise.all([
+    openClaw(input),
+    hermes(input),
+    openBot(input),
+    scanWorkBuddyImportSource(input.home, MAX_BOTS_PER_APP)
+  ])
   return found
     .filter((source): source is BotImportSource => source !== null)
     .map((source) => ({

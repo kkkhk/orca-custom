@@ -20,6 +20,7 @@ import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts
 import { useTranslate } from '@/i18n/use-translate'
 import {
   isAntigravityStatusBarItemAvailable,
+  isCodeBuddyStatusBarItemAvailable,
   isStatusBarItemAvailable,
   isZcodeStatusBarItemAvailable
 } from './status-bar-agent-gating'
@@ -211,6 +212,18 @@ export function StatusBarVisibilityMenu({
           <AgentIcon agent="dsh" size={14} />
           {t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance')}
         </DropdownMenuCheckboxItem>
+        {isCodeBuddyStatusBarItemAvailable(detectedAgentIds, ownerUsage.rateLimits.codebuddy) && (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('codebuddy')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('usage-tracking')
+              toggleStatusBarItem('codebuddy')
+            }}
+          >
+            <AgentIcon agent="codebuddy" size={14} />
+            {t('auto.components.status.bar.StatusBar.codebuddyUsageMenu', 'CodeBuddy Usage')}
+          </DropdownMenuCheckboxItem>
+        )}
         <DropdownMenuCheckboxItem
           checked={statusBarItems.includes('ssh')}
           onCheckedChange={() => {

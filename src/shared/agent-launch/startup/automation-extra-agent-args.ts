@@ -1,8 +1,6 @@
-import {
-  agentArgTerminatorIndex,
-  removeAgentArgOption
-} from '../../agent-session/options/launch/agent-session-option-agent-args'
+import { removeAgentArgOption } from '../../agent-session/options/launch/agent-session-option-agent-args'
 import { getAgentSessionOptionLaunchCatalog } from '../../agent-session/options/agent-session-option-catalog'
+import { assembleMergedAgentArgsCommand } from './automation-extra-agent-args-merge'
 import {
   ANTIGRAVITY_EFFORT_FLAGS,
   ANTIGRAVITY_MODEL_FLAGS
@@ -10,11 +8,7 @@ import {
 import { COPILOT_EFFORT_LEVELS } from '../../agent-session/options/catalog-providers/agent-session-option-catalog-copilot'
 import { PI_THINKING_LEVELS } from '../../agent-session/options/reconciliation/structured-agent-session-effective-effort'
 import { findOptionOccurrence } from '../../cli/command-option-occurrence'
-import {
-  quoteStartupArg,
-  tokenizeStartupCommand,
-  type AgentStartupShell
-} from './tui-agent-startup-shell'
+import { tokenizeStartupCommand, type AgentStartupShell } from './tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { TUI_AGENT_DISPLAY_NAMES } from '../catalog/tui-agent-display-names'
 
@@ -56,6 +50,7 @@ const EXTRA_AGENT_ARG_OPTIONS: Partial<Record<TuiAgent, readonly ExtraAgentArgOp
     { kind: 'effort', aliases: ['-c', '--config'], valuePrefix: 'model_reasoning_effort=' }
   ],
   codebuddy: [MODEL_OPTION, { kind: 'effort', aliases: ['--effort'] }],
+  'codebuddy-cn': [MODEL_OPTION, { kind: 'effort', aliases: ['--effort'] }],
   copilot: [
     MODEL_OPTION,
     { kind: 'effort', aliases: ['--reasoning-effort'], values: COPILOT_EFFORT_LEVELS },
@@ -278,11 +273,14 @@ function removeDefaultsFor(
     result = catalog.modelApply.removeAgentArgs?.(result) ?? result
   }
   if (kinds.has('effort')) {
-    const effort = [
+    const options = [
       ...(catalog.unknownModelOptions ?? []),
-      ...catalog.models.flatMap((model) => model.options)
-    ].find((option) => option.id === 'effort' && option.apply.removeAgentArgs)
-    result = effort?.apply.removeAgentArgs?.(result) ?? result
+      ...catalog.models.flatMap((m) => m.options)
+    ]
+    result =
+      options
+        .find((o) => o.id === 'effort' && o.apply.removeAgentArgs)
+        ?.apply.removeAgentArgs?.(result) ?? result
   }
   return result
 }
@@ -310,28 +308,17 @@ export function mergeParsedExtraAgentArgs(args: {
   shell: AgentStartupShell
 }): MergedAgentArgs {
   const defaultArgs = args.defaultArgs ?? ''
-  const { extras } = args
   const defaults = defaultArgs.trim()
     ? tokenizeStartupCommand(defaultArgs.trim(), args.shell)
     : { ok: true as const, tokens: [] }
   if (!defaults.ok) {
     return { ok: false, error: `Default agent arguments are invalid: ${defaults.error}` }
   }
-  const kept = removeDefaultsFor(args.agent, extras.kinds, defaults.tokens)
-  const terminator = agentArgTerminatorIndex(args.agent, kept)
-  const merged = [...kept.slice(0, terminator), ...extras.tokens, ...kept.slice(terminator)]
-  const agentArgs = merged.map((token) => quoteStartupArg(token, args.shell)).join(' ')
-  // Why: the launch re-tokenizes this string; refuse rather than launch different argv.
-  const reparsed = tokenizeStartupCommand(agentArgs, args.shell)
-  if (
-    !reparsed.ok ||
-    reparsed.tokens.length !== merged.length ||
-    reparsed.tokens.some((token, index) => token !== merged[index])
-  ) {
-    return {
-      ok: false,
-      error: "This host's default agent arguments can't be combined with extra arguments."
-    }
-  }
-  return { ok: true, agentArgs }
+  const keptTokens = removeDefaultsFor(args.agent, args.extras.kinds, defaults.tokens)
+  return assembleMergedAgentArgsCommand({
+    agent: args.agent,
+    keptTokens,
+    extraTokens: args.extras.tokens,
+    shell: args.shell
+  })
 }

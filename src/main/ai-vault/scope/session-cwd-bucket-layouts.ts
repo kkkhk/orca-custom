@@ -6,7 +6,7 @@ import {
 } from '../scanners/claude/claude-project-dir-encoding'
 
 export type CwdBucketLayout = {
-  agent: Extract<AiVaultAgent, 'claude' | 'pi' | 'codebuddy'>
+  agent: Extract<AiVaultAgent, 'claude' | 'pi' | 'codebuddy' | 'codebuddy-cn'>
   encodeScopePrefixes: (scopePath: string) => string[]
   isDirInScope: (dirName: string, prefixes: ReadonlySet<string>) => boolean
   /** Folders whose children are cwd buckets; defaults to the root itself. */
@@ -72,4 +72,9 @@ export const CODEBUDDY_CWD_BUCKET_LAYOUT: CwdBucketLayout = {
   ],
   // Lossy bucket names only prefilter; the transcript cwd decides membership.
   isDirInScope: (name, prefixes) => [...prefixes].some((prefix) => name.startsWith(prefix))
+}
+
+export const CODEBUDDY_CN_CWD_BUCKET_LAYOUT: CwdBucketLayout = {
+  ...CODEBUDDY_CWD_BUCKET_LAYOUT,
+  agent: 'codebuddy-cn'
 }

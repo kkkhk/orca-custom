@@ -155,6 +155,11 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     skillPrefix: '/',
     skillSourceOwner: 'codebuddy'
   },
+  // 国内版独立扫描 ~/.codebuddy-cn/skills，避免与国际版串号。
+  'codebuddy-cn': {
+    skillPrefix: '/',
+    skillSourceOwner: 'codebuddy-cn'
+  },
   // DSH's ACP has no slash protocol, but its own pre-step expands a `/name` from the message text.
   dsh: {
     skillPrefix: '/',

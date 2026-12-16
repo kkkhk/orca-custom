@@ -56,6 +56,7 @@ export function UsageOverviewPane(): React.JSX.Element {
   const museScanState = useAppStoreKey('museUsageScanState')
   const museSummary = useAppStoreKey('museUsageSummary')
   const museDaily = useAppStoreKey('museUsageDaily')
+  const codebuddyRateLimits = useAppStoreKey('rateLimits', (rateLimits) => rateLimits.codebuddy)
   const observeClaudeUsage = appStoreActions.observeClaudeUsage
   const observeCodexUsage = appStoreActions.observeCodexUsage
   const observeOpenCodeUsage = appStoreActions.observeOpenCodeUsage
@@ -355,6 +356,23 @@ export function UsageOverviewPane(): React.JSX.Element {
             />
           ))}
         </div>
+        {codebuddyRateLimits?.buckets && codebuddyRateLimits.buckets.length > 0 ? (
+          <div className="rounded-lg border border-border/60 bg-card/30 px-4 py-3 text-xs text-muted-foreground">
+            <div className="font-medium text-foreground">
+              {t(
+                'auto.components.stats.UsageOverviewPane.codebuddySummaryTitle',
+                'CodeBuddy read-only quota'
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {codebuddyRateLimits.buckets.map((bucket) => (
+                <span key={bucket.id ?? bucket.name}>
+                  {bucket.name}: {Math.round(bucket.usedPercent)}%
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </section>
     </div>
   )

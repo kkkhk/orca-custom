@@ -52,3 +52,25 @@ it('reads CodeBuddy’s partial ACP levels without replacing a live menu or reti
     })
   ).toBe('disabled')
 })
+
+it('normalizes toolName and Bash rawResponse under both codebuddy.ai and codebuddy.cn metadata namespaces', () => {
+  const cnUpdate = {
+    sessionUpdate: 'tool_call_update' as const,
+    toolCallId: 'call-1',
+    status: 'completed' as const,
+    rawOutput: {
+      type: 'text' as const,
+      text: 'Stdout: ok\nStderr: warn\nExit Code: 2\nSignal: none'
+    },
+    content: [{ type: 'content' as const, content: { type: 'text' as const, text: 'raw' } }],
+    _meta: {
+      'codebuddy.cn/toolName': 'Bash',
+      'codebuddy.cn/rawResponse': { exitCode: 2 }
+    }
+  }
+  expect(CODEBUDDY_ACP_DIALECT.toolName?.(cnUpdate)).toBe('Bash')
+  const normalized = CODEBUDDY_ACP_DIALECT.normalizeToolUpdate?.(cnUpdate)
+  expect(normalized?.status).toBe('failed')
+  expect(normalized?.rawOutput).toEqual({ stdout: 'ok', stderr: 'warn', exitCode: 2 })
+  expect(normalized?.content).toEqual([])
+})

@@ -222,7 +222,8 @@
         "gitBlameToggleDescription": "查看当前行最后由谁在何时修改。点击可打开对应提交。",
         "antigravityToggleDescription": "当前工作区的订阅用量。",
         "deepseekToggleDescription": "API 预付余额。",
-        "copilotToggleDescription": "Copilot CLI 账户剩余的 AI 额度。"
+        "copilotToggleDescription": "Copilot CLI 账户剩余的 AI 额度。",
+        "codebuddyToggleDescription": "来自本地 CodeBuddy CLI 凭据的只读国际版与国内版额度分桶。"
       },
       "menuBarIcon": {
         "description": "从 macOS 菜单栏访问 Orca 并查看活动。",
@@ -2846,7 +2847,8 @@
           "qoder_cn_label": "Qoder CLI 中国版",
           "minimax_code_label": "MiniMax Code",
           "reasonix_label": "Reasonix",
-          "doubao_label": "Doubao"
+          "doubao_label": "Doubao",
+          "codebuddy_cn_label": "CodeBuddy 国内版"
         },
         "skill": {
           "cli": {
@@ -6414,7 +6416,8 @@
             "claudeUseMultiKindTooltip_one": "使用 {{count}} 次重置中的 1 次",
             "claudeUseMultiKindTooltip_other": "使用 {{count}} 次重置中的 1 次",
             "claudeLimitResetsAvailable_one": "可重置 {{count}} 次",
-            "claudeLimitResetsAvailable_other": "可重置 {{count}} 次"
+            "claudeLimitResetsAvailable_other": "可重置 {{count}} 次",
+            "codebuddyUsageMenu": "CodeBuddy 用量"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "连接账户",
@@ -6630,7 +6633,12 @@
             "87b5bda4d3_one": "可用积分 {{value0}}",
             "87b5bda4d3_other": "可用积分 {{value0}}",
             "rateLimitResetsAvailable_one": "可重置 {{count}} 次",
-            "remoteOwnerManagedByDesktop": "{{server}} 的账户由其主机桌面端管理。"
+            "remoteOwnerManagedByDesktop": "{{server}} 的账户由其主机桌面端管理。",
+            "codebuddy": {
+              "expired": {
+                "message": "请在运行 Orca 的电脑终端中执行 codebuddy 重新登录，然后重试读取用量。"
+              }
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH 主机"
@@ -7060,7 +7068,8 @@
           "85457c02fe": "Claude",
           "b2cf4310ce": "概览",
           "grokUsageTab": "Grok",
-          "trackingSince": "自 {{value0}} 起跟踪"
+          "trackingSince": "自 {{value0}} 起跟踪",
+          "codebuddyUsageTab": "CodeBuddy"
         },
         "UsageOverviewPane": {
           "33f7b043d2": "供应商",
@@ -7081,7 +7090,8 @@
           "noLocalUsageYet": "尚未找到本地 Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充",
           "providersEnabledWithData": "{{enabled}} 个已启用 - {{withData}} 个有数据",
           "sessionCount_other": "{{formatted}} 个会话",
-          "sessionCount_one": "{{formatted}} 个会话"
+          "sessionCount_one": "{{formatted}} 个会话",
+          "codebuddySummaryTitle": "CodeBuddy 只读额度"
         },
         "share": {
           "card": {
@@ -7119,7 +7129,9 @@
             "d6e9f0a1b2": "额度",
             "a3b6c7d8e9": "grok 使用量",
             "9f2a3b4c5d": "xai",
-            "museKeyword": "muse"
+            "museKeyword": "muse",
+            "codebuddyKeyword": "codebuddy",
+            "workbuddyKeyword": "workbuddy"
           }
         },
         "usage": {
@@ -7195,6 +7207,14 @@
           "remoteCaption": "统计和使用情况记录于 {{value0}}。“启用”和“刷新”将作用于 {{value0}}",
           "tooOldTitle": "{{value0}} 暂时无法报告用量",
           "tooOldBody": "它运行的是旧版 Orca。请在 {{value0}} 上更新 Orca，以便在此处查看其 Token 用量"
+        },
+        "CodeBuddyUsagePane": {
+          "title": "CodeBuddy 额度",
+          "errorJoin": " • {{value0}}",
+          "refreshAria": "刷新 CodeBuddy 额度",
+          "refresh": "刷新",
+          "emptyDescription": "从本地 CodeBuddy 国际版（~/.codebuddy）与国内版（~/.codebuddy-cn）CLI 凭据只读获取额度。请在终端使用 codebuddy 或 codebuddy-cn 登录后展示对应区域额度。",
+          "readOnlyNotice": "严格只读：Orca 绝不刷新或写回您本地的 CodeBuddy 登录凭据。"
         }
       },
       "sparse": {
@@ -11746,7 +11766,11 @@
                 "github": "github"
               }
             },
-            "deepseek": "deepseek"
+            "deepseek": "deepseek",
+            "codebuddyTitle": "CodeBuddy 用量",
+            "codebuddyDescription": "在状态栏显示只读 CodeBuddy 国际版与国内版额度用量。",
+            "codebuddy": "codebuddy",
+            "workbuddy": "workbuddy"
           }
         },
         "auto": {
@@ -33370,7 +33394,7 @@
       "defaultProfile": "默认配置文件",
       "profile": "配置文件",
       "agent": "智能体",
-      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）或 OpenBot 中未找到 bots",
+      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）、OpenBot 或 WorkBuddy（~/.workbuddy）中未找到 bots",
       "menu": "从其他应用导入…",
       "exportNotOnServer": "此电脑上的导出文件夹暂时无法传到 {{host}}。请将文件夹复制到 {{host}}，或在此电脑上创建 bot",
       "nameAnother": "为新 bot 命名",
@@ -33384,7 +33408,11 @@
       "titleFrom": "从 {{source}} 导入",
       "import": "导入",
       "importing": "导入中…",
-      "fromExport": "使用导出副本"
+      "fromExport": "使用导出副本",
+      "compatibilityWarningsTitle": "兼容性提示（{{count}} 项需确认或保留在原应用）",
+      "workspace": "工作区",
+      "warningCategoryChanged": "已调整",
+      "warningCategoryStays": "保留在原应用"
     },
     "avatar": {
       "intake": {

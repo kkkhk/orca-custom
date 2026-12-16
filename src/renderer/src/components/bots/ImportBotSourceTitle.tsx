@@ -28,7 +28,9 @@ function detail(pick: ImportPick): string {
       ? pick.bot.agent === 'default'
         ? translate('bots.import.defaultProfile', 'default profile')
         : translate('bots.import.profile', 'profile')
-      : translate('bots.import.agent', 'agent')
+      : pick.source.app === 'workbuddy'
+        ? translate('bots.import.workspace', 'workspace')
+        : translate('bots.import.agent', 'agent')
   return translate('bots.import.rowDetail', '{{app}} {{kind}}', {
     app: BOT_IMPORT_APP_LABELS[pick.source.app],
     kind

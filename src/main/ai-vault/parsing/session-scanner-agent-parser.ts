@@ -94,7 +94,9 @@ export async function parseAgentSessionFile(
     case 'qoder':
       return parseQoderSessionFile(candidate.file, platform, messages)
     case 'codebuddy':
-      return parseCodebuddySessionFile(candidate.file, platform, messages)
+      return parseCodebuddySessionFile(candidate.file, platform, messages, 'codebuddy')
+    case 'codebuddy-cn':
+      return parseCodebuddySessionFile(candidate.file, platform, messages, 'codebuddy-cn')
     case 'claude':
       return parseClaudeSessionFile(candidate.file, platform, messages)
     case 'codex':

@@ -10,6 +10,7 @@ import {
   isCodexUsageUnavailable
 } from '../../agent-accounts/codex/codex-auth-errors'
 import type { UsageCopyTranslate } from './usage-copy-translate'
+import { getClaudeUsageFailureCopy } from './claude-usage-error-copy'
 import {
   isClaudeUsageWaitingForClaude,
   isCodexUsageWaitingForCodex,
@@ -164,8 +165,11 @@ export function getProviderUsageStatusLabel(
   ) {
     return t('auto.components.status.bar.tooltip.minimax.expired.label', 'Sign-in expired')
   }
-  // Cursor-agent owns token rotation; signing into its CLI repairs expiry, not another Orca fetch.
-  if (p.provider === 'cursor' && p.usageMetadata?.failureKind === 'stale-token') {
+  // Cursor-agent and CodeBuddy own token rotation; signing into their CLI repairs expiry, not another Orca fetch.
+  if (
+    (p.provider === 'cursor' || p.provider === 'codebuddy') &&
+    p.usageMetadata?.failureKind === 'stale-token'
+  ) {
     return t('auto.components.status.bar.tooltip.cursor.expired.label', 'Sign-in expired')
   }
   // No subscription is settled account state; refresh-failure copy would imply a fetch problem.
@@ -241,52 +245,16 @@ export function getProviderUsageErrorMessage(
       'Run cursor-agent login in a terminal on the computer running Orca, then retry usage.'
     )
   }
+  if (p.provider === 'codebuddy' && p.usageMetadata?.failureKind === 'stale-token') {
+    return t(
+      'auto.components.status.bar.tooltip.codebuddy.expired.message',
+      'Run codebuddy in a terminal on the computer running Orca and sign in again, then retry usage.'
+    )
+  }
   if (p.provider === 'claude') {
-    switch (p.usageMetadata?.failureKind) {
-      // Why: only an older host, which still defers a refresh for a live session, reports this.
-      case 'deferred-by-live-session':
-        return t(
-          'auto.components.status.bar.tooltip.3d3c9c0c1f',
-          'Claude usage will refresh after the live Claude terminal rotates its credentials.'
-        )
-      case 'stale-token':
-        return t(
-          'auto.components.status.bar.tooltip.claude.waiting.message',
-          'Claude usage updates the next time Claude runs.'
-        )
-      case 'refreshable-credentials-without-token':
-      case 'delegated-refresh-required':
-        return t(
-          'auto.components.status.bar.tooltip.42fdd4da1d',
-          'Claude sign-in is being refreshed. Agent sessions may still be signed in.'
-        )
-      case 'missing-scope':
-        return formatRateLimitUserFacingError(p.error, t) || p.error
-      case 'network':
-        return t(
-          'auto.components.status.bar.tooltip.c06c1d215d',
-          'Claude usage could not be refreshed because the network request failed.'
-        )
-      case 'keychain-unavailable':
-        return t(
-          'auto.components.status.bar.tooltip.cabdc2a9e0',
-          'Claude sign-in credentials could not be read.'
-        )
-      case 'missing-credentials':
-        return t('accounts.claude.usageSignInMessage', 'This account needs you to sign in again.')
-      case 'server':
-      case 'parse':
-      case 'usage-unavailable':
-      case 'cli-unavailable':
-        return t(
-          'auto.components.status.bar.tooltip.a7517cccb6',
-          'Claude usage is unavailable right now.'
-        )
-      case 'no-subscription':
-      case 'rate-limited':
-      case 'unknown':
-      case undefined:
-        break
+    const claudeCopy = getClaudeUsageFailureCopy(p, t)
+    if (claudeCopy !== null) {
+      return claudeCopy
     }
   }
   if (isCodexUsageSignInRequired(p) || isCodexUsageUnavailable(p)) {

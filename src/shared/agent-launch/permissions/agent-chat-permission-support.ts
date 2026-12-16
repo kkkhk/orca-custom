@@ -55,6 +55,7 @@ export const NATIVE_CHAT_AGENTS = [
   'cline',
   'devin',
   'codebuddy',
+  'codebuddy-cn',
   'dsh',
   'qoder-cn',
   'doubao'
@@ -96,6 +97,7 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
   devin: CLAUDE_CHAT_PERMISSION_MODES,
   // CodeBuddy's own modes, as Claude Code's: Accept Edits, and Auto has a model review each action.
   codebuddy: CLAUDE_CHAT_PERMISSION_MODES,
+  'codebuddy-cn': CLAUDE_CHAT_PERMISSION_MODES,
   dsh: ACP_CHAT_PERMISSION_MODES,
   'qoder-cn': ACP_CHAT_PERMISSION_MODES,
   // 豆包 CLI 2.39.x 支持 default(ask) / auto / bypass_permissions(full-access)。

@@ -34,3 +34,44 @@ describe('OpenClaw IDENTITY.md names', () => {
     ])
   })
 })
+
+describe('WorkBuddy (~/.workbuddy) discovery & compatibility warnings', () => {
+  it('discovers user-* and workspaces/* folders while surfacing incompatible fields and malformed JSON', async () => {
+    home = mkdtempSync(join(tmpdir(), 'bot-import-wb-'))
+    const personalDir = join(home, '.workbuddy', 'user-5bfe3474-personal')
+    mkdirSync(personalDir, { recursive: true })
+    writeFileSync(join(personalDir, 'SOUL.md'), 'Helpful peer.\n')
+    writeFileSync(
+      join(personalDir, 'workspace-state.json'),
+      JSON.stringify({
+        name: 'Personal Assistant',
+        schedules: [{ cron: '0 8 * * 1-5' }],
+        unknownWorkBuddyPlugin: { enabled: true }
+      })
+    )
+    writeFileSync(join(home, '.workbuddy', 'failover.json'), '{ malformed json')
+
+    const customWs = join(home, '.workbuddy', 'workspaces', 'research')
+    mkdirSync(customWs, { recursive: true })
+    writeFileSync(join(customWs, 'IDENTITY.md'), '# IDENTITY.md\n\n- **Name:** Deep Reader\n')
+
+    const sources = await findBotImportSources({ home, platform: 'darwin', env: {} }, [])
+    const wb = sources.find((s) => s.app === 'workbuddy')
+
+    expect(wb).toBeDefined()
+    expect(wb?.home).toBe('~/.workbuddy')
+    expect(wb?.compatibilityWarnings).toEqual([
+      expect.objectContaining({ field: 'failover.json', category: 'stays' })
+    ])
+    expect(wb?.bots.map((b) => [b.agent, b.name])).toEqual([
+      ['user-5bfe3474-personal', 'WorkBuddy Personal'],
+      ['research', 'Deep Reader']
+    ])
+    const personal = wb?.bots.find((b) => b.agent === 'user-5bfe3474-personal')
+    expect(personal?.compatibilityWarnings?.map((w) => w.field)).toEqual([
+      'failover.json',
+      'schedules',
+      'unknownWorkBuddyPlugin'
+    ])
+  })
+})

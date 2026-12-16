@@ -8603,7 +8603,7 @@
       "rowDetail": "{{app}} {{kind}}",
       "bringOver": "要迁移的 bot",
       "otherApp": "其他应用…",
-      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）或 OpenBot 中未找到 bots",
+      "noneFoundNote": "在 OpenClaw（~/.openclaw）、Hermes（~/.hermes）、OpenBot 或 WorkBuddy（~/.workbuddy）中未找到 bots",
       "sendStep": "把这条消息发给旧 bot",
       "copyMessage": "复制消息",
       "seeMessage": "查看消息",

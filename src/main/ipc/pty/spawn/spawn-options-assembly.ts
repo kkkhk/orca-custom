@@ -1,3 +1,4 @@
+import { isolateCodeBuddyPtyEnv } from '../../../codebuddy/codebuddy-pty-env'
 import { withClaudeAgentViewPlugin } from '../../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view-launch'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import {
@@ -116,6 +117,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   })
   const settings = input.getSettings?.()
   const env = { ...openCodeLaunch.env }
+  isolateCodeBuddyPtyEnv(launchAgent, env, input.envToDelete, settings)
   const inlineImagesEnabled = applyTerminalImageEnvironment(
     env,
     input.envToDelete,

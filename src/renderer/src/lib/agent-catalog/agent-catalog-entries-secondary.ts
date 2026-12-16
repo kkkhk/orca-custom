@@ -149,6 +149,13 @@ export function secondaryAgentCatalogEntries(): AgentCatalogEntry[] {
       homepageUrl: 'https://www.codebuddy.ai/cli'
     },
     {
+      id: 'codebuddy-cn',
+      label: translate('auto.lib.agent.catalog.codebuddy_cn_label', 'CodeBuddy China'),
+      cmd: 'codebuddy',
+      searchAliases: ['codebuddy', 'codebuddy-cn', 'codebuddy china', 'tencent', 'cbc'],
+      homepageUrl: 'https://www.codebuddy.cn'
+    },
+    {
       id: 'jcode',
       label: translate('auto.lib.agent.catalog.jcode_label', 'Jcode'),
       cmd: 'jcode',

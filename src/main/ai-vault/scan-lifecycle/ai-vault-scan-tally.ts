@@ -7,7 +7,12 @@ import { AiVaultScanWorkload } from './ai-vault-scan-workload'
 import { sessionFileExecutionNamespace } from '../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 
 // Bucket agents still record discovered files during selectCwdBucketFiles after startReading().
-const BUCKET_DISCOVERY_AGENTS: ReadonlySet<AiVaultAgent> = new Set(['claude', 'pi', 'codebuddy'])
+const BUCKET_DISCOVERY_AGENTS: ReadonlySet<AiVaultAgent> = new Set([
+  'claude',
+  'pi',
+  'codebuddy',
+  'codebuddy-cn'
+])
 
 type AgentTally = {
   files: Set<string>

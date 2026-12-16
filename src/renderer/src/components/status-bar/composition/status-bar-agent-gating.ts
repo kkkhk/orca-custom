@@ -53,3 +53,16 @@ export function isZcodeStatusBarItemAvailable(
 ): boolean {
   return zcodePlanApiKeyConfigured === true || isStatusBarItemAvailable('zcode', detectedAgentIds)
 }
+
+/** CodeBuddy 国际版与国内版任一 CLI 就绪或已读取到有效快照时均在状态栏可用。 */
+export function isCodeBuddyStatusBarItemAvailable(
+  detectedAgentIds: TuiAgent[] | null,
+  codebuddy: ProviderRateLimits | null | undefined
+): boolean {
+  return (
+    detectedAgentIds === null ||
+    detectedAgentIds.includes('codebuddy') ||
+    detectedAgentIds.includes('codebuddy-cn') ||
+    isProviderConfigured(codebuddy)
+  )
+}

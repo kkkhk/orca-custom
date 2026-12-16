@@ -89,6 +89,13 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
     workspaceSegments: ['.codebuddy', 'skills']
   },
   {
+    id: 'codebuddy-cn',
+    displayName: 'CodeBuddy China',
+    globalSegments: ['.codebuddy-cn', 'skills'],
+    workspaceSegments: ['.codebuddy-cn', 'skills'],
+    homeEnv: 'CODEBUDDY_CONFIG_DIR'
+  },
+  {
     id: 'kiro',
     displayName: 'Kiro',
     globalSegments: ['.kiro', 'skills'],

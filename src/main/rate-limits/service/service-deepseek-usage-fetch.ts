@@ -15,6 +15,53 @@ export function hashDeepSeekConfig(result: DeepSeekResolvedConfig): string {
     : (result.error ?? '')
 }
 
+/** 执行单次 DeepSeek 余额周期刷新并校验配置代际冲突。 */
+export async function executeDeepSeekOnlyCycle(host: {
+  signal: AbortSignal
+  force?: boolean
+  isEnabled: () => boolean
+  providerSignal: AbortSignal
+  getGeneration: () => number
+  bumpGeneration: (hash: string) => void
+  getLastHash: () => string
+  resolveConfig: () => Promise<DeepSeekResolvedConfig>
+  getPrevious: () => ProviderRateLimits | null
+  withFetchingStatus: (previous: ProviderRateLimits | null) => ProviderRateLimits
+  updateDeepSeek: (next: ProviderRateLimits) => void
+  trackFailureStreak: (reading: ProviderRateLimits) => void
+  applyStalePolicy: (
+    fresh: ProviderRateLimits,
+    previous: ProviderRateLimits | null
+  ) => ProviderRateLimits
+}): Promise<void> {
+  if (host.signal.aborted || (!host.force && !host.isEnabled())) {
+    return
+  }
+  const fetchSignal = host.force ? host.signal : AbortSignal.any([host.signal, host.providerSignal])
+  const genAtStart = host.getGeneration()
+  const resolved = await host.resolveConfig()
+  const stillValid = () =>
+    !host.signal.aborted && (host.force || (!host.providerSignal.aborted && host.isEnabled()))
+  if (!stillValid() || genAtStart !== host.getGeneration()) {
+    return
+  }
+  const nextHash = hashDeepSeekConfig(resolved)
+  const configChanged = nextHash !== host.getLastHash()
+  if (configChanged) {
+    host.bumpGeneration(nextHash)
+  }
+  const generation = host.getGeneration()
+  const previous = host.getPrevious()
+  host.updateDeepSeek(host.withFetchingStatus(configChanged ? null : previous))
+  const settled = await fetchDeepSeekFromConfig(resolved, fetchSignal)
+  if (!stillValid() || generation !== host.getGeneration()) {
+    return
+  }
+  const deepseek = settleSiblingProviderResult('deepseek', settled)
+  host.trackFailureStreak(deepseek)
+  host.updateDeepSeek(configChanged ? deepseek : host.applyStalePolicy(deepseek, previous))
+}
+
 function makeDeepSeekCredentialError(message: string): ProviderRateLimits {
   return {
     provider: 'deepseek',
