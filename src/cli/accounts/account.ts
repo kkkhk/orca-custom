@@ -247,19 +247,25 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
     if (agentFlag !== undefined && typeof agentFlag !== 'string') {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Missing a value for --agent. Use `--agent claude`, `--agent codex`, `--agent opencode`, or `--agent devin`.'
+        'Missing a value for --agent. Use `--agent claude`, `--agent codex`, `--agent opencode`, `--agent devin`, or `--agent muse`.'
       )
     }
     const agent = agentFlag ?? 'claude'
-    if (agent !== 'claude' && agent !== 'codex' && agent !== 'opencode' && agent !== 'devin') {
+    if (
+      agent !== 'claude' &&
+      agent !== 'codex' &&
+      agent !== 'opencode' &&
+      agent !== 'devin' &&
+      agent !== 'muse'
+    ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Unsupported --agent "${agent}". Use "claude", "codex", "opencode", or "devin".`
+        `Unsupported --agent "${agent}". Use "claude", "codex", "opencode", "devin", or "muse".`
       )
     }
     rejectAccountRemoteSelectionFlags(ctx, 'orca account add')
     rejectOpenCodeLoginFlagsForAgent(ctx, agent)
-    if (agent === 'opencode' || agent === 'devin') {
+    if (agent === 'opencode' || agent === 'devin' || agent === 'muse') {
       await addDataAccount(ctx, agent, runAgentLoginInTerminal)
       return
     }

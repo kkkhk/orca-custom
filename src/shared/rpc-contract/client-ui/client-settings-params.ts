@@ -115,6 +115,15 @@ const HostNotificationSettingsUpdate = lazyZodSchema(() =>
     .strict()
 )
 
+const MuseModePolicyUpdate = lazyZodSchema(() =>
+  z
+    .object({
+      confirmedPrivacyMode: z.enum(['standard', 'contributor']).nullable(),
+      allowPaidApiFallback: z.boolean()
+    })
+    .strict()
+)
+
 export const SettingsUpdate = lazyZodSchema(() =>
   z
     .object({
@@ -156,6 +165,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
       minimaxUsageModels: z.string().optional(),
       minimaxEndpoint: z.enum(['overseas', 'cn']).optional(),
       zcodePlanSite: z.enum(['zai', 'bigmodel']).optional(),
+      museModePolicy: MuseModePolicyUpdate.optional(),
       githubProjects: GitHubProjectSettings.optional(),
       prBotAuthorOverrides: z
         .unknown()

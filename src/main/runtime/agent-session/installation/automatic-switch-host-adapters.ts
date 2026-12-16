@@ -35,10 +35,12 @@ import {
   createClaudeAutomaticTerminalAdapter,
   type AutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/automatic-terminal-adapters'
-import { createManagedDataSwitchAdapter } from '../../../managed-data-accounts/automatic-managed-data-account-switch'
+import {
+  createManagedDataSwitchAdapter,
+  type SwitchableManagedDataAccountProvider
+} from '../../../managed-data-accounts/automatic-managed-data-account-switch'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import { onProfileSignIn } from '../../../managed-data-accounts/profile-sign-in-marks'
-import type { ManagedDataAccountProvider } from '../../../../shared/agent-accounts/managed-account-types'
 import {
   createCodexAutomaticTerminalAdapter,
   type CodexAutomaticTerminalRuntime
@@ -251,7 +253,7 @@ export function createHostAutomaticSwitchAdapters(
     }
   }
 
-  const dataAdapter = (provider: ManagedDataAccountProvider, label: string) =>
+  const dataAdapter = (provider: SwitchableManagedDataAccountProvider, label: string) =>
     createManagedDataSwitchAdapter(provider, label, {
       settings: deps.settings,
       saveState: (patch) => deps.requireStore().updateSettings?.(patch),

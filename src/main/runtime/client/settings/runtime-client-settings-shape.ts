@@ -72,6 +72,7 @@ export type RuntimeClientSettings = Pick<
   | 'diffShowWhitespace'
   | 'newTabMenuLayout'
   | 'floatingTerminalNewTabMenuLayout'
+  | 'museModePolicy'
 > & {
   /** Present on hosts that accept paired edits to their artifact publishing setting. */
   artifactSharingBlockedByTeam?: boolean
@@ -202,6 +203,7 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'prAutoRefresh'
   | 'newTabMenuLayout'
   | 'floatingTerminalNewTabMenuLayout'
+  | 'museModePolicy'
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
   hostNotifications?: Partial<HostNotificationSettings>

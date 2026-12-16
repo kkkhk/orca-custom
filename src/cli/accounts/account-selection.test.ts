@@ -2,7 +2,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AntigravityAccountSelectResult } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
-import { ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/account-runtime-capabilities'
+import {
+  ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY,
+  DATA_ACCOUNT_RUNTIME_CAPABILITY
+} from '../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { main } from '../index'
 import { RuntimeClient } from '../runtime/client'
@@ -173,6 +176,34 @@ describe('account selection CLI output', () => {
     expect(console.log).toHaveBeenCalledExactlyOnceWith(
       'Managed Claude accounts (1):\n  system  System default\n  b  b@example.test (active)'
     )
+  })
+
+  it('supports listing, selecting, and removing managed Muse accounts via --agent muse', async () => {
+    const museAccounts = [
+      { id: 'muse-1', label: 'Work Muse', integrations: ['muse'], createdAt: 1 },
+      { id: 'muse-2', label: 'Backup Muse', integrations: ['muse'], createdAt: 2 }
+    ]
+    const initialState = { accounts: museAccounts, activeAccountId: 'muse-1' }
+    stubRpc({
+      'status.get': reply('status', { capabilities: [DATA_ACCOUNT_RUNTIME_CAPABILITY] }),
+      'accounts.listData': reply('list', { muse: initialState }),
+      'accounts.selectData': reply('select', { accounts: museAccounts, activeAccountId: 'muse-2' }),
+      'accounts.removeData': reply('rm', { accounts: [museAccounts[1]], activeAccountId: 'muse-2' })
+    })
+
+    await main(['account', 'list', '--agent', 'muse'], tmpdir())
+    await main(['account', 'select', '--agent', 'muse', '--account', 'Backup Muse'], tmpdir())
+    await main(['account', 'rm', '--agent', 'muse', '--account', 'muse-1'], tmpdir())
+
+    expect(vi.mocked(console.log).mock.calls).toEqual([
+      [
+        'Managed muse accounts (2):\n  system  System default\n  muse-1  Work Muse (active)\n  muse-2  Backup Muse'
+      ],
+      [
+        'Managed Muse accounts (2):\n  system  System default\n  muse-1  Work Muse\n  muse-2  Backup Muse (active)'
+      ],
+      ['Managed Muse accounts (1):\n  system  System default\n  muse-2  Backup Muse (active)']
+    ])
   })
 
   it('prints a selection failure on stderr and exits unsuccessfully', async () => {

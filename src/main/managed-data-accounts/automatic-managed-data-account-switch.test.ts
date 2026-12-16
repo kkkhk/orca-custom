@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
 import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import { normalizePausedAccounts } from '../../shared/settings/paused-accounts'
@@ -14,7 +13,8 @@ import { switchBatches } from '../native-chat/agent-session-wire/recovery/struct
 import type { AccountSwitchSettings } from '../providers/accounts/automatic-switch-reason'
 import {
   createManagedDataSwitchAdapter,
-  type ManagedDataSwitchDeps
+  type ManagedDataSwitchDeps,
+  type SwitchableManagedDataAccountProvider
 } from './automatic-managed-data-account-switch'
 import { getManagedDataAccountService, ManagedDataAccountService } from './service'
 import { launchDataHome, noteProfileSignIn } from './profile-sign-in-marks'
@@ -39,7 +39,7 @@ afterEach(() => {
 })
 
 async function harness(
-  provider: ManagedDataAccountProvider,
+  provider: SwitchableManagedDataAccountProvider,
   accounts: {
     id: string
     label: string

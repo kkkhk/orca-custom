@@ -1,7 +1,13 @@
+import type { AutomaticAccountSwitchProvider } from '../../shared/agent-accounts/automatic-switch-providers'
 import type {
   ManagedDataAccountProvider,
   ManagedDataAccountSummary
 } from '../../shared/agent-accounts/managed-account-types'
+
+export type SwitchableManagedDataAccountProvider = Extract<
+  ManagedDataAccountProvider,
+  AutomaticAccountSwitchProvider
+>
 import {
   automaticAccountSwitchAfter,
   cutCooldownResetAt,
@@ -36,7 +42,7 @@ export type ManagedDataSwitchDeps = {
 
 /** New chats move to the next usable profile; a limited chat keeps its own profile's store. */
 export function createManagedDataSwitchAdapter(
-  provider: ManagedDataAccountProvider,
+  provider: SwitchableManagedDataAccountProvider,
   label: string,
   deps: ManagedDataSwitchDeps
 ): AutomaticSwitchAdapter & {

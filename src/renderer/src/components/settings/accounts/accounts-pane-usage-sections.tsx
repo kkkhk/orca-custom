@@ -14,6 +14,7 @@ import {
 } from './accounts-search'
 import { CopilotAccountsSection } from './providers/CopilotAccountsSection'
 import { CursorAccountsSection } from './providers/CursorAccountsSection'
+import { ManagedDataAccountsSection } from './providers/ManagedDataAccountsSection'
 import { RemoteCliUsageAccountsSection } from './providers/RemoteCliUsageAccountsSection'
 import { DeepSeekAccountsSection } from './usage/DeepSeekAccountsSection'
 import { MiniMaxAccountsSection } from './usage/MiniMaxAccountsSection'
@@ -60,6 +61,9 @@ export function renderAccountsUsageSections(options: {
   } = options
 
   return [
+    !searchQuery || /muse|account/i.test(searchQuery) ? (
+      <ManagedDataAccountsSection key="muse" provider="muse" target={usageCredentialHost.owner} />
+    ) : null,
     matchesSettingsSearch(searchQuery, getAccountsMiniMaxSearchEntries()) ? (
       <SettingsSearchScope
         key={`minimax:${accountOwnerKey}`}

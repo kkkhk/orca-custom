@@ -13,6 +13,7 @@ import {
 } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 import { DSH_TRANSCRIPT_IMPORT } from './dsh-transcript-import'
 import { readDshConfiguredModel, resolveDshHomeForEnv } from './dsh-configured-model'
+import { resolveDshAcpLaunchArgs } from './dsh-acp-runtime-resolver'
 
 // Chats and terminals share DSH's session store under `$DSH_HOME/sessions`; `--resume` reopens by id.
 const DSH_SESSION_HISTORY: StructuredAgentSessionHistory = {
@@ -106,7 +107,7 @@ export const DSH_LAUNCH_SPEC: AcpLaunchSpec = {
   command: ACP_CHAT_COMMAND_IGNORING_TERMINAL.dsh.command,
   // The terminal agent's Command setting runs `dsh-tui`, not the official `dsh` ACP server.
   ignoreAgentCommandSetting: true,
-  args: () => [...ACP_CHAT_COMMAND_IGNORING_TERMINAL.dsh.args],
+  args: () => [...resolveDshAcpLaunchArgs().args],
   env: {},
   scrubEnvironment: (env, inherited) => scrubDshAcpEnvironment(env, inherited),
   dialect: DSH_ACP_DIALECT,

@@ -538,4 +538,77 @@ describe('DSH session scanner and journal import', () => {
       repaired.close()
     }
   })
+
+  it('supports .zst extension and prevents corrupt or oversized zstd logs from blocking valid sessions', async () => {
+    const root = await makeTempDir()
+    const cwd = join(root, 'repo')
+    const validZst = join(root, 'sessions', '--repo--', 'sess-zst-ok', 'session.v4.jsonl.zst')
+    const corruptZst = join(root, 'sessions', '--repo--', 'sess-zst-bad', 'session.v4.jsonl.zst')
+    const partialZst = join(
+      root,
+      'sessions',
+      '--repo--',
+      'sess-zst-partial',
+      'session.v4.jsonl.zst'
+    )
+    await Promise.all(
+      [validZst, corruptZst, partialZst].map((file) => mkdir(dirname(file), { recursive: true }))
+    )
+
+    const validFrame = dshFrame([
+      { type: 'session', version: 4, id: 'sess-zst-ok', createdAt: 1780000300000, cwd },
+      {
+        type: 'user/message',
+        seq: 1,
+        time: 1780000301000,
+        data: {
+          id: 'u-ok',
+          role: 'user',
+          source: { kind: 'user' },
+          content: [{ type: 'text', text: 'Valid zst' }]
+        }
+      }
+    ])
+    const partialHeader = dshFrame([
+      { type: 'session', version: 4, id: 'sess-zst-partial', createdAt: 1780000302000, cwd },
+      {
+        type: 'user/message',
+        seq: 1,
+        time: 1780000303000,
+        data: {
+          id: 'u-p',
+          role: 'user',
+          source: { kind: 'user' },
+          content: [{ type: 'text', text: 'Before truncation' }]
+        }
+      }
+    ])
+    await writeFile(validZst, validFrame)
+    await writeFile(corruptZst, Buffer.from('not-a-valid-zstd-frame'))
+    await writeFile(
+      partialZst,
+      Buffer.concat([partialHeader, Buffer.from([0x28, 0xb5, 0x2f, 0xfd])])
+    )
+
+    const selected = selectDshCanonicalGenerationFiles([
+      { path: validZst, mtimeMs: 1 },
+      { path: corruptZst, mtimeMs: 2 },
+      { path: partialZst, mtimeMs: 3 }
+    ])
+    expect(selected.map((item) => item.path)).toEqual([validZst, corruptZst, partialZst])
+
+    const results = await Promise.all(
+      selected.map((file) =>
+        parseDshSessionFile({
+          ...file,
+          modifiedAt: new Date(file.mtimeMs).toISOString(),
+          sizeBytes: 100
+        })
+      )
+    )
+    expect(results[0]?.sessionId).toBe('sess-zst-ok')
+    expect(results[1]).toBeNull()
+    expect(results[2]?.sessionId).toBe('sess-zst-partial')
+    expect(results[2]?.messageCount).toBe(1)
+  })
 })

@@ -23,10 +23,10 @@ function dshSessionRootDirs(
   return roots
 }
 
-/** Scans `$DSH_HOME/sessions/<cwd-slug>/<session-id>/session(.vN)?.jsonl(.zstd)?`, selecting the highest canonical generation per session. */
+/** Scans `$DSH_HOME/sessions/<cwd-slug>/<session-id>/session(.vN)?.jsonl(.zst|.zstd)?`, selecting the highest canonical generation per session. */
 export const DSH_AGENT_SOURCE: AiVaultAgentSource = {
   rootDirs: (options, wslHomeDirs) => dshSessionRootDirs(options.dshSessionsDir, wslHomeDirs),
-  extensions: ['.jsonl', '.zstd'],
+  extensions: ['.jsonl', '.zstd', '.zst'],
   filePredicate: isDshSessionLogPath,
   selectFiles: selectDshCanonicalGenerationFiles,
   dedupeRealRootDirs: true

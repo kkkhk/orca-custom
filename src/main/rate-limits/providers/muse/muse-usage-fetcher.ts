@@ -1,5 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { runProcess } from '@orca/process-host'
+import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { stripAnsiEscapeSequences } from '../../../../shared/terminal/protocol/escape/ansi-escape-sequences'
 import { TUI_AGENT_CONFIG } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import type {
@@ -7,6 +8,8 @@ import type {
   UsageRateLimitFailureKind
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
+import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
+import { scrubMuseImplicitPaidApiEnv } from '../../../muse/muse-billing-privacy-guard'
 import { hostShellEnvironment } from '../../../runtime/agent-session/environment/structured-agent-shell-environment'
 import { resolveHiddenProbeCwd, withHiddenProbeCwdRecovery } from '../../../lib/hidden-probe-cwd'
 import { parseMuseUsageStdout } from './muse-usage-response'
@@ -91,7 +94,15 @@ export async function fetchMuseRateLimits(
 
   try {
     // Muse lives on the login-shell PATH, not Electron's.
-    const env = { ...(await resolveEnvironment()), ...MUSE_PROBE_ENV }
+    const accountEnv = hasAppEnvironment()
+      ? getManagedDataAccountService().launchEnvironment('muse')
+      : {}
+    const env: NodeJS.ProcessEnv = {
+      ...(await resolveEnvironment()),
+      ...accountEnv,
+      ...MUSE_PROBE_ENV
+    }
+    scrubMuseImplicitPaidApiEnv(env, process.env, false, options.platform ?? process.platform)
     const program = await resolve(TUI_AGENT_CONFIG.muse.detectCmd, {
       platform: options.platform ?? process.platform,
       env

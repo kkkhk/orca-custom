@@ -13,7 +13,8 @@ const profiles = (labels: string[]) => ({
 
 const snapshot = {
   opencode: profiles(['Work profile', 'Weekend backup']),
-  devin: { ...profiles(['Work profile', 'Side projects']), activeAccountId: null }
+  devin: { ...profiles(['Work profile', 'Side projects']), activeAccountId: null },
+  muse: { ...profiles(['Work profile', 'Personal Muse']), activeAccountId: 'work-profile' }
 }
 
 const paused = {
@@ -31,7 +32,7 @@ export const pausedProfiles = defineFixture({
   },
   render: () => (
     <div className="space-y-6 bg-background p-6">
-      {(['opencode', 'devin'] as const).map((provider) => (
+      {(['opencode', 'devin', 'muse'] as const).map((provider) => (
         <ManagedDataAccountsSection
           key={provider}
           provider={provider}

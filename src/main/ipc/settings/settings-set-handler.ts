@@ -23,6 +23,7 @@ import {
   automaticUpdateSettingsForMode,
   normalizeAutomaticUpdateMode
 } from '../../../shared/updater/automatic-update-mode'
+import { normalizeMuseModePolicy } from '../../../shared/agent-accounts/muse/muse-mode-policy'
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
 import { normalizeDefaultWorktreeHostId } from '../../../shared/execution-host/default-worktree-host'
@@ -98,6 +99,9 @@ export async function handleSettingsSet(
   }
   if ('aiVaultSearch' in args) {
     sanitizedArgs.aiVaultSearch = resolveAiVaultSearchSettings(args)
+  }
+  if ('museModePolicy' in args) {
+    sanitizedArgs.museModePolicy = normalizeMuseModePolicy(args.museModePolicy)
   }
   if ('terminalCustomThemes' in args) {
     sanitizedArgs.terminalCustomThemes = normalizeTerminalCustomThemes(args.terminalCustomThemes)

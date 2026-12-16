@@ -198,4 +198,47 @@ describe('normalizeDshEvent background subagent lifecycle', () => {
     expect(state.lastStatusByPaneKey.get(paneKey)?.payload.state).toBe('done')
     timers.clearAll()
   })
+
+  it('transitions to waiting on PermissionRequest, waiting Notification, approval PreToolUse, and child approval bubbling', () => {
+    const state = createHookListenerState()
+
+    sendDsh(state, dshHook(LEAD_ID, 'UserPromptSubmit', { prompt: 'run deploy' }))
+    const perm = sendDsh(
+      state,
+      dshHook(LEAD_ID, 'PermissionRequest', {
+        tool_name: 'bash',
+        tool_input: { command: 'rm -rf tmp' }
+      })
+    )
+    expect(perm?.payload.state).toBe('waiting')
+
+    sendDsh(state, dshHook(LEAD_ID, 'PostToolUse', { tool_name: 'bash' }))
+    const notif = sendDsh(
+      state,
+      dshHook(LEAD_ID, 'Notification', {
+        notification_type: 'permission_prompt',
+        message: 'Approve tool'
+      })
+    )
+    expect(notif?.payload.state).toBe('waiting')
+    expect(
+      sendDsh(
+        state,
+        dshHook(LEAD_ID, 'Notification', { notification_type: 'info', message: 'Background sync' })
+      )
+    ).toBeNull()
+
+    const preApproval = sendDsh(
+      state,
+      dshHook(LEAD_ID, 'PreToolUse', { tool_name: 'bash', permission_decision: 'ask' })
+    )
+    expect(preApproval?.payload.state).toBe('waiting')
+
+    // 子 Agent 审批等待冒泡至 Lead 窗格，且保留 Lead 的 prompt 与 sessionId。
+    sendDsh(state, dshHook(LEAD_ID, 'SubagentStart', { agent_id: CHILD_ID }))
+    const childPerm = sendDsh(state, dshHook(CHILD_ID, 'PermissionRequest', { tool_name: 'bash' }))
+    expect(childPerm?.payload.state).toBe('waiting')
+    expect(childPerm?.payload.prompt).toBe('run deploy')
+    expect(childPerm?.providerSession?.id).toBe(LEAD_ID)
+  })
 })

@@ -3915,7 +3915,8 @@
           "reasonix_label": "Reasonix",
           "doubao_label": "Doubao",
           "minimax_code_label": "MiniMax Code",
-          "codebuddy_cn_label": "CodeBuddy China"
+          "codebuddy_cn_label": "CodeBuddy China",
+          "muse": "Muse Code"
         },
         "skill": {
           "cli": {
@@ -35666,5 +35667,19 @@
   "rightSidebar": {
     "loadingNamedPanel": "Loading {{panel}}…",
     "loadingPanel": "Loading panel…"
+  },
+  "muse": {
+    "privacyGuard": {
+      "unconfirmedTitle": "Muse Code privacy mode confirmation required",
+      "contributorTitle": "Contributor Mode (--contributor-mode on)",
+      "standardTitle": "Standard Privacy Mode (--contributor-mode off)",
+      "paidApiStatus": "Paid API fallback is {{status}}. Unconfirmed launches and silent Contributor switches are blocked.",
+      "enabled": "explicitly allowed",
+      "locked": "locked (disabled)",
+      "chooseStandard": "Standard Mode",
+      "chooseContributor": "Contributor Mode",
+      "lockPaidFallback": "Lock paid API fallback",
+      "unlockPaidFallback": "Allow paid API fallback"
+    }
   }
 }

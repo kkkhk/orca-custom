@@ -58,7 +58,8 @@ export const NATIVE_CHAT_AGENTS = [
   'codebuddy-cn',
   'dsh',
   'qoder-cn',
-  'doubao'
+  'doubao',
+  'muse'
 ] as const
 
 export type NativeChatAgent = (typeof NATIVE_CHAT_AGENTS)[number]
@@ -101,7 +102,8 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
   dsh: ACP_CHAT_PERMISSION_MODES,
   'qoder-cn': ACP_CHAT_PERMISSION_MODES,
   // 豆包 CLI 2.39.x 支持 default(ask) / auto / bypass_permissions(full-access)。
-  doubao: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES
+  doubao: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
+  muse: ACP_CHAT_PERMISSION_MODES
 }
 
 export function isNativeChatAgent(agent: string): agent is NativeChatAgent {

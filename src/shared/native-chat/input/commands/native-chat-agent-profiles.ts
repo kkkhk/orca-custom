@@ -170,7 +170,13 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
   // Orca knows no Qoder CN skill folders yet; live sessions report their own commands.
   'qoder-cn': null,
   // 豆包 CLI 由实时会话上报命令列表，静态阶段不扫描技能目录。
-  doubao: null
+  doubao: null,
+  // Muse Code 由实时会话上报命令，并读取 ~/.config/muse/skills 与项目技能目录。
+  muse: {
+    skillPrefix: '/',
+    skillSourceOwner: 'muse',
+    keepsScannedSkills: true
+  }
 }
 
 /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets

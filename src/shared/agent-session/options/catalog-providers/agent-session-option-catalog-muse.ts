@@ -2,7 +2,7 @@ import { agentChoiceCliApply } from '../../../agent-launch/choices/agent-choice-
 import type { AgentSessionOptionCatalog, CatalogOption } from './agent-session-option-catalog-types'
 
 // `none` is omitted: native-chat-session-option-labels.ts has no translation for it.
-const MUSE_EFFORT: CatalogOption = {
+export const MUSE_EFFORT: CatalogOption = {
   id: 'effort',
   label: 'Reasoning effort',
   category: 'thought_level',

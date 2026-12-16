@@ -1,4 +1,3 @@
-import { isAskUserQuestionTool } from '../../../agent-status/lifecycle/agent-question-answered-intent'
 import {
   normalizeAgentStatusPayload,
   type ParsedAgentStatusPayload
@@ -18,6 +17,11 @@ import {
 import { extractToolFields, isNewTurnEvent } from '../../provider-event-routing'
 import { readString } from '../../tool-input-preview'
 import { dshChildWorkLiveness, settleHeldDshLeadStatus } from './dsh-child-liveness'
+import {
+  isDshApprovalPreToolUse,
+  isDshChildApprovalBubbleEvent,
+  isDshWaitingNotification
+} from './dsh-approval-events'
 
 // Cap historical and active child ids per pane so long-lived leads never grow listener memory without bound.
 const MAX_HISTORICAL_CHILD_IDS_PER_PANE = 256
@@ -145,7 +149,7 @@ function recordRunningChild(
   }
 }
 
-/** DSH's Claude-shaped bridge lacks Notification/PermissionRequest. ask_user_question blocks between Pre/PostToolUse; unobservable approval pauses remain working. */
+/** DSH's Claude-shaped bridge emits PermissionRequest, Notification, and PreToolUse approval markers when waiting on the user. */
 export function normalizeDshEvent(
   state: HookListenerState,
   eventName: unknown,
@@ -191,7 +195,26 @@ export function normalizeDshEvent(
       running.delete(childSessionId)
       running.set(childSessionId, entry)
     }
-    return null
+    if (!entry || !isDshChildApprovalBubbleEvent(eventName, hookPayload)) {
+      return null
+    }
+    const previous = state.lastStatusByPaneKey.get(paneKey)
+    const snapshot = resolveToolState(
+      state,
+      paneKey,
+      extractToolFields('dsh', eventName, hookPayload),
+      { resetOnNewTurn: false }
+    )
+    return normalizeAgentStatusPayload({
+      state: 'waiting',
+      prompt: previous?.payload.prompt ?? promptText,
+      agentType: 'dsh',
+      toolName: snapshot.toolName,
+      toolInput: snapshot.toolInput,
+      interactivePrompt: snapshot.interactivePrompt,
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput
+    })
   }
 
   const toolName = readString(hookPayload, 'tool_name')
@@ -206,7 +229,16 @@ export function normalizeDshEvent(
       stateName = 'working'
       break
     case 'PreToolUse':
-      stateName = isAskUserQuestionTool(toolName) ? 'waiting' : 'working'
+      stateName = isDshApprovalPreToolUse(hookPayload, toolName) ? 'waiting' : 'working'
+      break
+    case 'PermissionRequest':
+      stateName = 'waiting'
+      break
+    case 'Notification':
+      if (!isDshWaitingNotification(hookPayload)) {
+        return null
+      }
+      stateName = 'waiting'
       break
     case 'SessionStart':
       // A compact keeps the lead's session_id while its subagents stay alive; only a replacement clears them.
@@ -248,9 +280,12 @@ export function normalizeDshEvent(
   const mainAgent = continueMainAgentStatus(dshPane.mainAgent, { state: stateName }, now)
   dshPane.mainAgent = mainAgent
 
+  const effectivePromptText =
+    eventName === 'PermissionRequest' || eventName === 'Notification' ? '' : promptText
+
   return normalizeAgentStatusPayload({
     state: resolution.stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, { resetOnNewTurn }),
+    prompt: resolvePrompt(state, paneKey, effectivePromptText, { resetOnNewTurn }),
     agentType: 'dsh',
     toolName: snapshot.toolName,
     toolInput: snapshot.toolInput,

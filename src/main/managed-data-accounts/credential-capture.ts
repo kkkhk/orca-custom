@@ -1,5 +1,5 @@
 import { lstatSync, readFileSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { parse } from 'smol-toml'
@@ -7,6 +7,7 @@ import SyncDatabase from '../sqlite/sync-database'
 import { tableExists } from '../opencode-usage/schema-helpers'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
+import { stripPaidApiKeyFromMuseSettings } from '../muse/muse-billing-privacy-guard'
 
 const credential = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
@@ -104,6 +105,55 @@ export async function captureDataAccountCredentials(
       throw new Error('Could not restrict Devin credential file permissions.')
     }
     return ['devin']
+  }
+
+  if (provider === 'muse') {
+    const authFiles = ['auth.json', 'credentials.json', 'oauth.json', 'session.json'] as const
+    const candidateFiles = [...authFiles, 'settings.json'] as const
+    const sourceRoots = [
+      join(sourceDataHome, 'muse'),
+      join(dirname(sourceDataHome), 'config', 'muse')
+    ]
+    const destinationConfigDir = join(dirname(destinationDataHome), 'config', 'muse')
+    const capturedAuth = new Set<string>()
+    for (const root of sourceRoots) {
+      for (const fileName of candidateFiles) {
+        const source = join(root, fileName)
+        try {
+          requireRegularFile(source)
+        } catch (error) {
+          if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+            continue
+          }
+          throw error
+        }
+        const raw = readFileSync(source, 'utf8')
+        let parsed: unknown
+        try {
+          parsed = JSON.parse(raw)
+        } catch {
+          throw new Error('Unsupported Muse credential format.')
+        }
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+          throw new Error('Unsupported Muse credential format.')
+        }
+        const payload =
+          fileName === 'settings.json' ? stripPaidApiKeyFromMuseSettings(raw, false) : raw
+        if (
+          !writeSecureFile(join(destinationDataHome, 'muse', fileName), payload) ||
+          !writeSecureFile(join(destinationConfigDir, fileName), payload)
+        ) {
+          throw new Error('Could not restrict Muse credential file permissions.')
+        }
+        if (authFiles.some((authFile) => authFile === fileName)) {
+          capturedAuth.add(fileName)
+        }
+      }
+    }
+    if (capturedAuth.size === 0) {
+      throw new Error('Muse login did not save supported credentials.')
+    }
+    return ['muse']
   }
 
   const databasePath = join(sourceDataHome, 'opencode', 'opencode.db')

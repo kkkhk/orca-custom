@@ -9,7 +9,7 @@ function runtimePathDirname(value: string): string {
 /** Highest DSH session-log format generation Orca decodes; newer versions report unsupported. */
 export const DSH_MAX_SUPPORTED_SESSION_FORMAT_VERSION = 4
 
-const DSH_SESSION_FILE_PATTERN = /^session(?:\.v(\d+))?\.jsonl(\.zstd)?$/i
+const DSH_SESSION_FILE_PATTERN = /^session(?:\.v(\d+))?\.jsonl(\.zstd|\.zst)?$/i
 
 export type DshSessionFileDescriptor = {
   version: number

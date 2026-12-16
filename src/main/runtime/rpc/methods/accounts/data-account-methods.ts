@@ -32,10 +32,12 @@ export const DATA_ACCOUNT_METHODS = [
     handler: async (params, { runtime }) => {
       const state = await runtime.selectDataAccount(params.provider, params.accountId)
       // A person picked this profile: limits that ended before now no longer switch it.
-      const store = runtime.requireStore?.()
-      const settings = store?.getSettings()
-      if (settings) {
-        store?.updateSettings?.(dismissAutomaticAccountSwitchCuts(settings, [params.provider]))
+      if (params.provider === 'opencode' || params.provider === 'devin') {
+        const store = runtime.requireStore?.()
+        const settings = store?.getSettings()
+        if (settings) {
+          store?.updateSettings?.(dismissAutomaticAccountSwitchCuts(settings, [params.provider]))
+        }
       }
       return state
     }

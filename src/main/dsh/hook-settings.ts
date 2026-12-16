@@ -18,6 +18,8 @@ export const DSH_HOOK_EVENTS = [
   'UserPromptSubmit',
   'PreToolUse',
   'PostToolUse',
+  'PermissionRequest',
+  'Notification',
   'Stop',
   'SubagentStart',
   'SubagentStop'

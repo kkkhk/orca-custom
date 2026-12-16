@@ -6,6 +6,7 @@ import type { PrefixHasher } from '../transcripts/transcript-prefix-hasher'
 import { openTranscriptReadStream } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import {
   isZstdTranscriptPath,
+  MAX_ZSTD_TRANSCRIPT_DECOMPRESSED_BYTES,
   zstdTranscriptStream
 } from '../../native-chat/transcript-streaming/transcript-zstd-decompression'
 import {
@@ -100,7 +101,9 @@ export async function consumeCompleteJsonlLines(args: {
       args.signal
     )
     rawStream.on('error', noteTranscriptSourceFailure)
-    stream = compressed ? zstdTranscriptStream(rawStream) : rawStream
+    stream = compressed
+      ? zstdTranscriptStream(rawStream, MAX_ZSTD_TRANSCRIPT_DECOMPRESSED_BYTES)
+      : rawStream
     if (stream !== rawStream) {
       stream.on('error', noteTranscriptSourceFailure)
     }

@@ -2848,7 +2848,8 @@
           "minimax_code_label": "MiniMax Code",
           "reasonix_label": "Reasonix",
           "doubao_label": "Doubao",
-          "codebuddy_cn_label": "CodeBuddy 国内版"
+          "codebuddy_cn_label": "CodeBuddy 国内版",
+          "muse": "Muse Code"
         },
         "skill": {
           "cli": {
@@ -35544,6 +35545,20 @@
       "hostStopped": "{{host}} 已停止。请在 {{machine}} 上启动它以使用这些转发。",
       "hostAsleep": "{{host}} 已休眠。唤醒后，这些转发将恢复正常：在其上打开终端即可唤醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，这些转发才能正常工作。"
+    }
+  },
+  "muse": {
+    "privacyGuard": {
+      "unconfirmedTitle": "启动前需确认 Muse Code 隐私运行模式",
+      "contributorTitle": "Contributor 模式 (--contributor-mode on)",
+      "standardTitle": "标准隐私模式 (--contributor-mode off)",
+      "paidApiStatus": "按量付费 API 回退当前状态：{{status}}。已拦截未确认启动与静默切换 Contributor 模式。",
+      "enabled": "已显式授权允许",
+      "locked": "已锁定（禁用）",
+      "chooseStandard": "标准隐私模式",
+      "chooseContributor": "Contributor 模式",
+      "lockPaidFallback": "锁定并禁用付费 API 回退",
+      "unlockPaidFallback": "显式允许付费 API 回退"
     }
   }
 }

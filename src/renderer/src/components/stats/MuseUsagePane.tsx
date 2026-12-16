@@ -7,6 +7,7 @@ import type {
 } from '../../../../shared/agent-usage/analytics/muse-usage-types'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
+import { MusePrivacyGuardCard } from './MusePrivacyGuardCard'
 import { MuseUsageDetails } from './MuseUsageDetails'
 import { StatCard } from './StatCard'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
@@ -81,19 +82,22 @@ export function MuseUsagePane(): React.JSX.Element {
 
   if (!scanState?.enabled) {
     return (
-      <UsageTrackingPaneShell
-        enabled={false}
-        failure={failureMessage}
-        stateKnown={scanState !== null}
-        retry={{ label: t('usage.failure.retry', 'Refresh'), onRefresh: refreshMuseUsage }}
-        title={title}
-        disabledDescription={t(
-          'auto.components.stats.MuseUsagePane.disabledDescription',
-          'Reads local Muse session logs to show token, model, and session stats.'
-        )}
-        enableLabel={enableLabel}
-        onEnabledChange={handleSetEnabled}
-      />
+      <div className="space-y-4">
+        <MusePrivacyGuardCard />
+        <UsageTrackingPaneShell
+          enabled={false}
+          failure={failureMessage}
+          stateKnown={scanState !== null}
+          retry={{ label: t('usage.failure.retry', 'Refresh'), onRefresh: refreshMuseUsage }}
+          title={title}
+          disabledDescription={t(
+            'auto.components.stats.MuseUsagePane.disabledDescription',
+            'Reads local Muse session logs to show token, model, and session stats.'
+          )}
+          enableLabel={enableLabel}
+          onEnabledChange={handleSetEnabled}
+        />
+      </div>
     )
   }
 
@@ -169,6 +173,7 @@ export function MuseUsagePane(): React.JSX.Element {
       onRefresh={() => void refreshMuseUsage()}
     >
       <>
+        <MusePrivacyGuardCard />
         <div className="grid gap-3 md:grid-cols-3">
           <StatCard
             label={t('auto.components.stats.OpenCodeUsagePane.d637a892ed', 'Input tokens')}

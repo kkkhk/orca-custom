@@ -29,7 +29,13 @@ export function applyManagedDataAccountEnvironment(
   }
   const agent = options.launchAgent ?? getAgentLaunchExecutableName(options.launchCommand)
   const provider =
-    agent === 'opencode' || agent === 'opencode2' ? 'opencode' : agent === 'devin' ? 'devin' : null
+    agent === 'opencode' || agent === 'opencode2'
+      ? 'opencode'
+      : agent === 'devin'
+        ? 'devin'
+        : agent === 'muse'
+          ? 'muse'
+          : null
   if (!provider) {
     return
   }
@@ -43,6 +49,10 @@ export function applyManagedDataAccountEnvironment(
   }
   service.captureOriginalEnvironment(environment, selected)
   Object.assign(environment, selected)
+  environment.XDG_CONFIG_HOME = selected.XDG_CONFIG_HOME
+  environment.XDG_DATA_HOME = selected.XDG_DATA_HOME
+  environment.XDG_STATE_HOME = selected.XDG_STATE_HOME
+  environment.ORCA_DATA_ACCOUNT_CONFIG_HOME = selected.XDG_CONFIG_HOME
   environment.ORCA_DATA_ACCOUNT_DATA_HOME = selected.XDG_DATA_HOME
   environment.ORCA_DATA_ACCOUNT_STATE_HOME = selected.XDG_STATE_HOME
   environment.ORCA_DATA_ACCOUNT_PROVIDER = provider

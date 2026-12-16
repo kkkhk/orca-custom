@@ -45,6 +45,7 @@ function parseOriginalEnvironment(value: unknown): OriginalManagedDataAccountEnv
 }
 const ORIGINAL_ENV = 'ORCA_DATA_ACCOUNT_ORIGINAL_ENV'
 export const MANAGED_DATA_ACCOUNT_BASELINE_ENV_KEYS = [
+  'XDG_CONFIG_HOME',
   'XDG_DATA_HOME',
   'XDG_STATE_HOME',
   'OPENCODE_AUTH_CONTENT',
@@ -78,7 +79,12 @@ export function restoreManagedDataAccountEnvironment(
     }
     return
   }
-  if (provider !== undefined && provider !== 'opencode' && provider !== 'devin') {
+  if (
+    provider !== undefined &&
+    provider !== 'opencode' &&
+    provider !== 'devin' &&
+    provider !== 'muse'
+  ) {
     return
   }
   let original: OriginalManagedDataAccountEnv | undefined

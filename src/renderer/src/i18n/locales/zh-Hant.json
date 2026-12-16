@@ -3895,7 +3895,8 @@
           "minimax_code_label": "MiniMax Code",
           "reasonix_label": "Reasonix",
           "doubao_label": "Doubao",
-          "codebuddy_cn_label": "CodeBuddy 中國版"
+          "codebuddy_cn_label": "CodeBuddy 中國版",
+          "muse": "Muse Code"
         },
         "skill": {
           "cli": {
@@ -35544,6 +35545,20 @@
       "hostStopped": "{{host}} 已停止。請在 {{machine}} 上啟動它以使用這些轉送。",
       "hostAsleep": "{{host}} 已休眠。喚醒後，這些轉送將恢復正常：在其上開啟終端機即可喚醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，這些轉送才能正常運作。"
+    }
+  },
+  "muse": {
+    "privacyGuard": {
+      "unconfirmedTitle": "啟動前需確認 Muse Code 隱私執行模式",
+      "contributorTitle": "Contributor 模式 (--contributor-mode on)",
+      "standardTitle": "標準隱私模式 (--contributor-mode off)",
+      "paidApiStatus": "按量付費 API 回退目前狀態：{{status}}。已攔截未確認啟動與靜默切換 Contributor 模式。",
+      "enabled": "已顯式授權允許",
+      "locked": "已鎖定（停用）",
+      "chooseStandard": "標準隱私模式",
+      "chooseContributor": "Contributor 模式",
+      "lockPaidFallback": "鎖定並停用付費 API 回退",
+      "unlockPaidFallback": "顯式允許付費 API 回退"
     }
   }
 }

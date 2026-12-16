@@ -11,23 +11,19 @@ import type {
   ManagedDataAccountSummary,
   ManagedDataAccountsState
 } from '../../../../../../shared/agent-accounts/managed-account-types'
-import { Button } from '../../../ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter
-} from '../../../ui/dialog'
 import { AccountProvider, useAccountFilter } from '../account-provider'
 import { AccountRowMoreMenu } from '../account-row-more-menu'
 import { joinAccountDetails } from '../scope/accounts-pane-runtime'
 import { AccountCard } from '../account-card'
 import type { AccountsPanePaused } from '../accounts-pane-types'
 import { SavedAccountList } from '../provider-account-list'
+import { ManagedDataRemoveDialog } from './ManagedDataRemoveDialog'
 
-type Snapshot = { opencode?: ManagedDataAccountsState; devin?: ManagedDataAccountsState }
+type Snapshot = {
+  opencode?: ManagedDataAccountsState
+  devin?: ManagedDataAccountsState
+  muse?: ManagedDataAccountsState
+}
 
 function accountSearchText(account: ManagedDataAccountSummary): string {
   return [account.label, ...account.integrations].join(' ')
@@ -47,7 +43,9 @@ export function ManagedDataAccountsSection({
   const name =
     provider === 'opencode'
       ? t('auto.lib.agent.catalog.e7a4ca5103', 'OpenCode')
-      : t('auto.lib.agent.catalog.fc80296033', 'Devin')
+      : provider === 'devin'
+        ? t('auto.lib.agent.catalog.fc80296033', 'Devin')
+        : t('auto.lib.agent.catalog.muse', 'Muse Code')
   const { query, match } = useAccountFilter(name)
   const [state, setState] = useState<ManagedDataAccountsState | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -229,7 +227,9 @@ export function ManagedDataAccountsSection({
               title={account.label}
               label={label}
               active={isActive}
-              paused={pausedAccounts?.isPaused(provider, account.id) === true}
+              paused={
+                provider !== 'muse' && pausedAccounts?.isPaused(provider, account.id) === true
+              }
               detail={integrations || undefined}
               onSelect={() => void mutate('select', account.id)}
               selecting={selecting === account.id}
@@ -259,50 +259,20 @@ export function ManagedDataAccountsSection({
           selectDisabled={busy || state.activeAccountId === null}
         />
       )}
-      <Dialog
+      <ManagedDataRemoveDialog
         open={removeId !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRemoveId(null)
+        providerName={name}
+        accountLabel={removing?.label}
+        onClose={() => setRemoveId(null)}
+        onConfirm={() => {
+          const id = removeId
+          setRemoveId(null)
+          if (id) {
+            void mutate('remove', id)
           }
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t('accounts.managedData.removeTitle', 'Remove managed account?')}
-            </DialogTitle>
-            {removing && (
-              <p className="text-sm font-medium break-words">
-                {joinAccountDetails([name, removing.label])}
-              </p>
-            )}
-            <DialogDescription>
-              {t(
-                'accounts.managedData.removeDescription',
-                'Stop agents using this profile first. Removal deletes its saved credentials and conversation data. Your system login stays unchanged.'
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setRemoveId(null)}>
-              {t('accounts.managedData.cancel', 'Cancel')}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                const id = removeId
-                setRemoveId(null)
-                if (id) {
-                  void mutate('remove', id)
-                }
-              }}
-            >
-              {t('accounts.managedData.remove', 'Remove')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        t={t}
+      />
     </AccountProvider>
   )
 }

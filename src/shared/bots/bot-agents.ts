@@ -32,5 +32,6 @@ export const BOT_AGENTS = [
   'codebuddy-cn',
   'dsh',
   'qoder-cn',
-  'doubao'
+  'doubao',
+  'muse'
 ] as const satisfies readonly Exclude<NativeChatAgent, (typeof BOT_HELD_BACK_AGENTS)[number]>[]

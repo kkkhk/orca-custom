@@ -37,7 +37,7 @@ export class ManagedDataAccountService {
       removeDirectory
     )
     if (existsSync(root)) {
-      for (const provider of ['opencode', 'devin'] as const) {
+      for (const provider of ['opencode', 'devin', 'muse'] as const) {
         void this.mutate(async () => {
           const registered = new Set(this.list(provider).accounts.map((account) => account.id))
           await this.profileRemoval.retry(provider, registered)
@@ -227,6 +227,7 @@ export class ManagedDataAccountService {
   ): Record<string, string> {
     const { directory } = this.requireAccount(provider, accountId, state)
     return {
+      XDG_CONFIG_HOME: join(directory, 'config'),
       XDG_DATA_HOME: join(directory, 'data'),
       XDG_STATE_HOME: join(directory, 'state'),
       ...(provider === 'opencode' ? { OPENCODE_DB: 'opencode.db', OPENCODE_AUTH_CONTENT: '' } : {})
