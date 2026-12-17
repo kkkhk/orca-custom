@@ -163,15 +163,61 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_ENV, "ORCA_BUILD_COMMIT=" + sha + "\nORCA_LOCAL_BUILD_VERSION=" + localVersion + "\n");
           ' "$short_sha"
 
-      - name: 打包 macOS arm64 安装包（跳过公证，Ad-hoc 签名）
+      - name: 构建未封装的 macOS arm64 应用包
         uses: nick-fields/retry@v4
         with:
           timeout_minutes: 45
           max_attempts: 2
           retry_wait_seconds: 30
-          command: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --arm64 --publish never
+          command: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dir --arm64 --publish never
         env:
           ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+
+      - name: 为框架、Helper 与外层 Orca.app 补齐 Ad-hoc 签名并校验
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="dist/mac-arm64/Orca.app"
+          PLIST="resources/build/entitlements.mac.plist"
+          FW="$APP/Contents/Frameworks"
+
+          # 先签底层动态库与框架辅助进程，再签外层 Framework（不加 --deep 以免破坏已签好的独立子应用）
+          for f in \
+            "$FW/Electron Framework.framework/Versions/A/Libraries/"*.dylib \
+            "$FW/Electron Framework.framework/Versions/A/Helpers/"* \
+            "$FW/Squirrel.framework/Versions/A/Resources/ShipIt"; do
+            if [[ -e "$f" ]]; then
+              codesign --force --sign - "$f"
+            fi
+          done
+
+          for fw in \
+            "$FW/Electron Framework.framework" \
+            "$FW/Mantle.framework" \
+            "$FW/ReactiveObjC.framework" \
+            "$FW/Squirrel.framework"; do
+            codesign --force --sign - "$fw"
+          done
+
+          for helper in \
+            "$FW/Orca Helper (GPU).app" \
+            "$FW/Orca Helper (Plugin).app" \
+            "$FW/Orca Helper (Renderer).app" \
+            "$FW/Orca Helper.app"; do
+            codesign --force --sign - --entitlements "$PLIST" "$helper"
+          done
+
+          # 最后封签外层主应用并做深度严格校验
+          codesign --force --sign - --entitlements "$PLIST" "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+      - name: 将已封签的 Orca.app 打包为 dmg 与 zip
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 20
+          max_attempts: 2
+          retry_wait_seconds: 15
+          command: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --arm64 --prepackaged dist/mac-arm64/Orca.app --publish never
 
       - name: 检查 macOS 打包产物与架构
         shell: bash
