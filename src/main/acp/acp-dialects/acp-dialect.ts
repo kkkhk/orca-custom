@@ -18,7 +18,7 @@ import type {
 } from '../../../shared/native-chat/native-chat-types'
 import type { ProviderTimelineRequestBody } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import type { AcpAgentError } from '../transport/acp-errors'
-import type { AcpModelCommand } from './acp-model-command-dialect'
+import type { AcpModelCommand, AcpUnlistedModelAliasResolver } from './acp-model-command-dialect'
 import type { AcpSessionSteering } from './acp-steering-dialect'
 import type {
   StructuredAgentListedSelection,
@@ -338,6 +338,8 @@ export type AcpDialect = {
   modelVariantFamilies?: AcpModelVariantFamilies
   /** A saved model id the chat lists as another row and effort, e.g. a family's level id. */
   listedSelection?: StructuredAgentListedSelection
+  /** 将未列在会话模型中的静态默认别名解析为当前默认模型（如 CodeBuddy 的 default-model）。 */
+  resolveUnlistedModelAlias?: AcpUnlistedModelAliasResolver
   switchedEffort?: StructuredAgentSwitchedEffort
   /** Native thinking choices remain valid across models; the agent clamps unsupported levels. */
   clampsUnlistedEffort?: true

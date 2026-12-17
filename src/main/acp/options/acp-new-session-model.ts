@@ -55,11 +55,16 @@ export async function restoreReplacementModel(
     !pinnedModel && pinnedEffort && !listed.some((model) => model.id === raw)
       ? (backend.recordedModel?.(launch.resume?.cursor, pinnedEffort) ?? raw)
       : raw
+  const aliasResolved = launch.spec.dialect.resolveUnlistedModelAlias?.(
+    intended,
+    listed,
+    options.read().current.model
+  )
   const split = launch.spec.dialect.listedSelection?.(
-    { model: intended, ...(pinnedEffort ? { effort: pinnedEffort } : {}) },
+    { model: aliasResolved ?? intended, ...(pinnedEffort ? { effort: pinnedEffort } : {}) },
     listed
   )
-  const targetModel = split?.model ?? intended
+  const targetModel = split?.model ?? aliasResolved ?? intended
   const targetEffort = split?.effort ?? pinnedEffort
   const entry = listed.find((model) => model.id === targetModel)
   const label =

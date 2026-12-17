@@ -16,3 +16,10 @@ export type AcpModelCommand = {
   text(value: string): string
   reply(text: string): AcpModelCommandReply
 }
+
+/** 将未列在会话真实模型列表中的静态默认别名（如 CodeBuddy 的 default-model）解析为当前默认模型。 */
+export type AcpUnlistedModelAliasResolver = (
+  value: string,
+  rawModels: readonly { id: string }[],
+  rawCurrent: string | undefined
+) => string | undefined

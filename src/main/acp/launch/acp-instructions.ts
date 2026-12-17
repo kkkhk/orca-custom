@@ -249,6 +249,12 @@ export const deliverCodeBuddyInstructions = givenEachStart(async ({ text, cwd })
   return {}
 })
 
+// 豆包 CLI 2.40.x `acp serve` 不支持 `--append-system-prompt-file`，改为每次启动写入工作区本地规则文件。
+export const deliverDoubaoInstructions = givenEachStart(async ({ text, cwd }) => {
+  await writeFolderContextFile(cwd, 'AGENTS.local.md', 'Doubao', text)
+  return {}
+})
+
 // Copilot rebuilds them at every start from its instruction sources, so each launch passes the folder.
 // Only an instructions file applies at once: an AGENTS.md there counts as nested and loads on demand.
 export const deliverCopilotInstructions = givenEachStart(async ({ text, folder, env }) => {

@@ -74,3 +74,39 @@ it('normalizes toolName and Bash rawResponse under both codebuddy.ai and codebud
   expect(normalized?.rawOutput).toEqual({ stdout: 'ok', stderr: 'warn', exitCode: 2 })
   expect(normalized?.content).toEqual([])
 })
+
+it('resolves unlisted default-model alias to the session current concrete model so China accounts never send invalid default-model', () => {
+  const session = new AcpStructuredOptions(CODEBUDDY_ACP_DIALECT)
+  session.adoptSession({
+    models: {
+      currentModelId: 'hy4std',
+      availableModels: [
+        { modelId: 'hy4std', name: 'HY 4 Std' },
+        { modelId: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro' }
+      ]
+    },
+    configOptions: [
+      {
+        type: 'select',
+        id: 'model',
+        category: 'model',
+        name: 'Model',
+        currentValue: 'hy4std',
+        options: [
+          { value: 'hy4std', name: 'HY 4 Std' },
+          { value: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro' }
+        ]
+      }
+    ]
+  })
+  const write = session.write('model', 'default-model')
+  expect(write).toEqual({ method: 'config', configId: 'model', value: 'hy4std' })
+  // 当前会话已是 hy4std 时应命中 satisfied write，不再向 CodeBuddy 发出无效的 set_config_option
+  expect(session.adoptSatisfiedWrite('model', 'default-model', write!)).toBe(true)
+  // 显式选择真实模型时仍正常切换
+  expect(session.write('model', 'deepseek-v4-pro')).toEqual({
+    method: 'config',
+    configId: 'model',
+    value: 'deepseek-v4-pro'
+  })
+})

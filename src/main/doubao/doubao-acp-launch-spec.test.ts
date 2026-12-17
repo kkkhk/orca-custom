@@ -30,10 +30,24 @@ import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launc
 import {
   DOUBAO_LAUNCH_SPEC,
   DOUBAO_PERMISSION_MODE_VALUES,
-  normalizeDoubaoUserLaunchArgs
+  normalizeDoubaoUserLaunchArgs,
+  scrubDoubaoProxyEnv
 } from './doubao-acp-launch-spec'
 
 afterEach(removeScriptedAcpRunFolders)
+
+// 对齐实机 doubao 2.40.2 返回的真实 _permissions 配置项（无 category 字段）
+const DOUBAO_PERMISSIONS_CONFIG_OPTION: SessionConfigOption = {
+  id: '_permissions',
+  name: 'Permissions',
+  type: 'select',
+  currentValue: 'ask_always',
+  options: [
+    { value: 'ask_always', name: 'Always ask' },
+    { value: 'ask_risky', name: 'Ask when risky' },
+    { value: 'always_allow', name: 'Allow all' }
+  ]
+}
 
 const DOUBAO_MODE_CONFIG_OPTION: SessionConfigOption = {
   id: 'mode',
@@ -43,9 +57,7 @@ const DOUBAO_MODE_CONFIG_OPTION: SessionConfigOption = {
   currentValue: 'default',
   options: [
     { value: 'default', name: 'Default' },
-    { value: 'auto', name: 'Auto' },
-    { value: 'plan', name: 'Plan' },
-    { value: 'bypass_permissions', name: 'Bypass Permissions' }
+    { value: 'plan', name: 'Plan' }
   ]
 }
 
@@ -74,6 +86,9 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
         'acp',
         'serve',
         '-y',
+        '--append-system-prompt-file',
+        '/tmp/prompt.md',
+        '--append-system-prompt-file=/tmp/other.md',
         '--model',
         'doubao-seed',
         '--verbose'
@@ -83,6 +98,28 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
       '--model',
       'serve'
     ])
+  })
+
+  it('scrubs inherited proxy env vars without setting NO_PROXY and keeps workspace instructions', () => {
+    expect(
+      scrubDoubaoProxyEnv(
+        {},
+        {
+          HTTP_PROXY: 'http://127.0.0.1:7890',
+          https_proxy: 'http://127.0.0.1:7890',
+          ALL_PROXY: 'socks5://127.0.0.1:7890',
+          PATH: '/usr/bin'
+        }
+      ).sort()
+    ).toEqual(['ALL_PROXY', 'HTTP_PROXY', 'https_proxy'])
+    expect(
+      scrubDoubaoProxyEnv(
+        { HTTPS_PROXY: 'http://custom:8080' },
+        { HTTPS_PROXY: 'http://127.0.0.1:7890', HTTP_PROXY: 'http://127.0.0.1:7890' }
+      )
+    ).toEqual(['HTTP_PROXY'])
+    expect(DOUBAO_LAUNCH_SPEC.instructionsInWorkspace).toBe(true)
+    expect(DOUBAO_LAUNCH_SPEC.env).toEqual({})
   })
 
   it('guarantees non-empty clientInfo name=orca and stdio-only MCP transport policy', () => {
@@ -149,7 +186,7 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
       spec: DOUBAO_LAUNCH_SPEC,
       permissionMode: 'auto',
       mcpServers: [httpMcp, stdioMcp, sseMcp],
-      configOptions: [DOUBAO_MODE_CONFIG_OPTION]
+      configOptions: [DOUBAO_PERMISSIONS_CONFIG_OPTION, DOUBAO_MODE_CONFIG_OPTION]
     })
 
     // 1. initialize 携带非空 clientInfo.name === 'orca'
@@ -165,10 +202,14 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
     const newSessionParams = NewSessionRequestSchema.parse(newSessionFrame!.params)
     expect(newSessionParams.mcpServers.map((server) => server.name)).toEqual(['figma'])
 
-    // 3. 启动期 permissionMode='auto' 已写入 'auto'，再验证 default / bypass_permissions / plan 切换
-    expect(configured).toEqual(['auto'])
-    await session.connection.setConfigOption('mode', DOUBAO_PERMISSION_MODE_VALUES.ask)
-    await session.connection.setConfigOption('mode', DOUBAO_PERMISSION_MODE_VALUES['full-access'])
+    // 3. 启动期 permissionMode='auto' 已向 _permissions 写入 'ask_risky'，再验证 ask_always / always_allow / plan 切换
+    expect(configured).toEqual(['ask_risky'])
+    expect(session.options.reportedPermissionMode(DOUBAO_PERMISSION_MODE_VALUES)).toBe('auto')
+    await session.connection.setConfigOption('_permissions', DOUBAO_PERMISSION_MODE_VALUES.ask)
+    await session.connection.setConfigOption(
+      '_permissions',
+      DOUBAO_PERMISSION_MODE_VALUES['full-access']
+    )
     expect(isAcpReadySession(session)).toBe(true)
     if (!isAcpReadySession(session)) {
       throw new Error('expected ready ACP session')
@@ -183,7 +224,7 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
       () => true
     )
     expect(appliedPlan).toBe(true)
-    expect(configured).toEqual(['auto', 'default', 'bypass_permissions', 'plan'])
+    expect(configured).toEqual(['ask_risky', 'ask_always', 'always_allow', 'plan'])
 
     // 4. session/prompt 正常往返并结算
     agent.on('session/prompt', (frame) => {

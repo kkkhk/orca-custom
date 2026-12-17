@@ -10,11 +10,16 @@ function isDoubaoAuthRequired(error: AcpAgentError): boolean {
 
 /**
  * 豆包 CLI (@bytedance/doubao-cli >= 2.39.x) ACP 方言定义：
+ * - 2.40.x 权限配置项 id 为 `_permissions`（无 category 字段），需显式绑定 `permissionConfig.defaultId`
  * - 支持 Build(`default`) / Plan(`plan`) 交互态切换
  * - 识别未登录/Token 过期报错并归类为需要登录
  */
 export const DOUBAO_ACP_DIALECT: AcpDialect = {
   clientCapabilities: { elicitation: { form: {} } },
+  permissionConfig: {
+    category: '_permissions',
+    defaultId: '_permissions'
+  },
   interactionModes: {
     default: 'default',
     plan: 'plan'

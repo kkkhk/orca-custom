@@ -139,6 +139,11 @@ export const CODEBUDDY_ACP_DIALECT: AcpDialect = {
     }
   },
   normalizeToolUpdate,
+  // CodeBuddy 国内版/新版 ACP 暴露真实模型列表（如 hy4std）而不接受静态占位别名 default-model。
+  resolveUnlistedModelAlias: (value, rawModels, rawCurrent) =>
+    value === 'default-model' && rawCurrent && !rawModels.some((model) => model.id === value)
+      ? rawCurrent
+      : undefined,
   // Titles carry the call's input (`` `ls` ``); the tool itself is in `_meta`.
   toolName: (update) => {
     const meta = toolMetaSchema.safeParse(update).data?._meta

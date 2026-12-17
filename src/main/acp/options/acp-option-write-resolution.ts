@@ -50,8 +50,10 @@ export function resolveAcpOptionWrite(
     const option = acpSelectByCategory(configOptions, 'model')
     const rawModels = acpListedModels(option, models)
     const rawCurrent = (option?.currentValue ?? models?.currentModelId) || undefined
+    const aliasResolved = dialect.resolveUnlistedModelAlias?.(value, rawModels, rawCurrent)
     const families = dialect.modelVariantFamilies
     const resolved =
+      aliasResolved ??
       families?.resolveModelId(value, undefined, rawModels, rawCurrent) ??
       (families && option && models && !rawModels.some(({ id }) => id === value)
         ? groupedFamilySelector(families, value, option, models)
