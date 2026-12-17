@@ -2,24 +2,6 @@
   "id": "dsh",
   "engineVersion": 1,
   "profile": { "hooks": "turn-end" },
-  "anchors": [
-    {
-      "id": "dsh-approve",
-      "regex": "(?:Allow|Approve)\\s+(?:once|always)|Permission\\s+required|Waiting\\s+for\\s+approval",
-      "flags": "i"
-    },
-    {
-      "id": "dsh-question",
-      "regex": "Answer\\s+(?:question|prompt)|Select\\s+an\\s+option",
-      "flags": "i"
-    }
-  ],
-  "rules": [
-    {
-      "id": "dsh-approval-prompt",
-      "when": { "anyAnchor": ["dsh-approve", "dsh-question"] },
-      "state": "waiting",
-      "priority": 90
-    }
-  ]
+  "anchors": [],
+  "rules": []
 }
