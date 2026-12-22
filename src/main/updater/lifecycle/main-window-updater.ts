@@ -59,6 +59,10 @@ type UpdaterPolicyModule = {
   watchEmergencyUpdateFloor: typeof watchEmergencyUpdateFloor
 }
 
+function isOfficialAutoUpdaterDisabled(): boolean {
+  return process.env.ORCA_ENABLE_OFFICIAL_AUTO_UPDATER !== '1'
+}
+
 function buildUpdaterSetupOptions(
   nativeSettings: NativeSettingsProjection,
   policy: UpdaterPolicyModule,
@@ -139,8 +143,14 @@ function buildUpdaterSetupOptions(
     },
     getUpdateDelayDays: () =>
       normalizeUpdateDelayDays(nativeSettings.getSettings().updateDelayDays),
-    getAutomaticUpdateMode: () => resolveAutomaticUpdateMode(nativeSettings.getSettings()),
-    getAutomaticUpdates: () => resolveAutomaticUpdateMode(nativeSettings.getSettings()) === 'auto',
+    getAutomaticUpdateMode: () =>
+      isOfficialAutoUpdaterDisabled()
+        ? 'off'
+        : resolveAutomaticUpdateMode(nativeSettings.getSettings()),
+    getAutomaticUpdates: () =>
+      isOfficialAutoUpdaterDisabled()
+        ? false
+        : resolveAutomaticUpdateMode(nativeSettings.getSettings()) === 'auto',
     onBeforeQuitFailure: options?.onBeforeUpdateQuitFailure,
     installMode: options?.updateInstallMode
   }

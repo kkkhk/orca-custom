@@ -257,7 +257,10 @@ export function customAcpLaunchSpecFor(agent: string): CustomAcpLaunchSpec | nul
 }
 
 export function acpLaunchSpecFor(agent: string): AcpLaunchSpec | null {
-  return ACP_LAUNCH_SPECS.find((spec) => spec.agent === agent) ?? null
+  return (
+    ACP_LAUNCH_SPECS.find((spec) => spec.agent === agent) ??
+    (customAcpLaunchSpecFor(agent) as AcpLaunchSpec | null)
+  )
 }
 
 /** True when the CLI meets the agent's launch floor and failed only Auto's higher version gate. */

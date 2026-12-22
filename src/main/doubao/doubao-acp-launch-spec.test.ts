@@ -89,6 +89,9 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
         '--append-system-prompt-file',
         '/tmp/prompt.md',
         '--append-system-prompt-file=/tmp/other.md',
+        '--plugin-dir',
+        '/tmp/plugin-a',
+        '--plugin-dir=/tmp/plugin-b',
         '--model',
         'doubao-seed',
         '--verbose'
@@ -119,7 +122,7 @@ describe('DOUBAO_LAUNCH_SPEC', () => {
       )
     ).toEqual(['HTTP_PROXY'])
     expect(DOUBAO_LAUNCH_SPEC.instructionsInWorkspace).toBe(true)
-    expect(DOUBAO_LAUNCH_SPEC.env).toEqual({})
+    expect(DOUBAO_LAUNCH_SPEC.env).toEqual({ DOUBAO_CLI_NO_UPDATE_CHECK: '1' })
   })
 
   it('guarantees non-empty clientInfo name=orca and stdio-only MCP transport policy', () => {

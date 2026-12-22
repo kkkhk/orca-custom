@@ -26,6 +26,27 @@ export const getAgentCatalog = createLocalizedCatalog(buildAgentCatalogEntries)
 // Why: tests and a few legacy call sites still import a catalog snapshot.
 export const AGENT_CATALOG: AgentCatalogEntry[] = getAgentCatalog()
 
+const customAcpDisplayNames = new Map<string, string>()
+
+/** 同步用户配置的自定义 ACP 预设显示名，供标签页标题与菜单展示复用。 */
+export function syncCustomAcpDisplayNames(
+  presets: readonly { id: string; displayName: string; enabled?: boolean }[] | undefined
+): void {
+  customAcpDisplayNames.clear()
+  if (!presets) {
+    return
+  }
+  for (const preset of presets) {
+    if (preset.enabled !== false && preset.id && preset.displayName) {
+      customAcpDisplayNames.set(preset.id, preset.displayName)
+    }
+  }
+}
+
 export function getAgentLabel(agent: TerminalAgent): string {
-  return getAgentCatalog().find((entry) => entry.id === agent)?.label ?? formatAgentTypeLabel(agent)
+  return (
+    getAgentCatalog().find((entry) => entry.id === agent)?.label ??
+    customAcpDisplayNames.get(agent) ??
+    formatAgentTypeLabel(agent)
+  )
 }

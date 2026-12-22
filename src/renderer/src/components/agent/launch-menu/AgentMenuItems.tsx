@@ -14,6 +14,9 @@ import {
   DropdownMenuShortcut
 } from '@/components/ui/dropdown-menu'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { syncCustomAcpDisplayNames } from '@/lib/agent-catalog/agent-catalog'
+import { useAppStore } from '@/store/index'
+import { Terminal } from 'lucide-react'
 import { useAgentMenuShortcutLabels } from './agent-menu-shortcut-labels'
 import type { AgentPickerEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
@@ -100,13 +103,41 @@ export function ProjectedAgentMenuItems({
   hidePickerSearch?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const customAcpPresets = useAppStore((s) => s.settings?.customAcpPresets)
+  const enabledCustomAcpPresets = React.useMemo(() => {
+    const list = (customAcpPresets ?? []).filter((preset) => preset.enabled !== false)
+    syncCustomAcpDisplayNames(list)
+    return list
+  }, [customAcpPresets])
   const shortcutLabels = useAgentMenuShortcutLabels(prompt === undefined ? model : undefined)
   if (model.state === 'loading') {
     // Why: rows fill in once when every answer is known, instead of reshuffling under the pointer.
     return (
       <>
         <AgentMenuLoadingRows count={model.placeholderCount} variant="launch" />
-        <OpenAgentSettingsMenuItem />
+        {!pickerInventory && enabledCustomAcpPresets.length > 0 ? (
+        <>
+          <DropdownMenuSeparator />
+          {enabledCustomAcpPresets.map((preset) => (
+            <DropdownMenuItem
+              key={`custom-acp:${preset.id}`}
+              variant="launch"
+              disabled={disabled}
+              onSelect={(event) => {
+                if (runLaunch({ kind: 'chat', agent: preset.id as TuiAgent }) === false) {
+                  event.preventDefault()
+                }
+              }}
+              title={preset.displayName}
+            >
+              <Terminal className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate">{preset.displayName}</span>
+              <span className="text-xs text-muted-foreground">ACP</span>
+            </DropdownMenuItem>
+          ))}
+        </>
+      ) : null}
+      <OpenAgentSettingsMenuItem />
       </>
     )
   }
@@ -234,6 +265,28 @@ export function ProjectedAgentMenuItems({
           )
         })
       )}
+      {!pickerInventory && enabledCustomAcpPresets.length > 0 ? (
+        <>
+          <DropdownMenuSeparator />
+          {enabledCustomAcpPresets.map((preset) => (
+            <DropdownMenuItem
+              key={`custom-acp:${preset.id}`}
+              variant="launch"
+              disabled={disabled}
+              onSelect={(event) => {
+                if (runLaunch({ kind: 'chat', agent: preset.id as TuiAgent }) === false) {
+                  event.preventDefault()
+                }
+              }}
+              title={preset.displayName}
+            >
+              <Terminal className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate">{preset.displayName}</span>
+              <span className="text-xs text-muted-foreground">ACP</span>
+            </DropdownMenuItem>
+          ))}
+        </>
+      ) : null}
       <OpenAgentSettingsMenuItem />
     </>
   )

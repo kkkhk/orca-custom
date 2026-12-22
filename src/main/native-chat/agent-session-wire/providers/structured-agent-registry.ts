@@ -28,10 +28,19 @@ function requiredAdapterMethods(
   ]
 }
 
+export type StructuredAgentDynamicSource = {
+  resolve: (agent: string) => StructuredAgentRegistration | null
+  list: () => readonly StructuredAgentRegistration[]
+}
+
 export class StructuredAgentRegistry {
   private readonly byAgent: ReadonlyMap<string, StructuredAgentRegistration>
+  private readonly dynamicSource?: StructuredAgentDynamicSource
 
-  constructor(registrations: readonly StructuredAgentRegistration[]) {
+  constructor(
+    registrations: readonly StructuredAgentRegistration[],
+    dynamicSource?: StructuredAgentDynamicSource
+  ) {
     const byAgent = new Map<string, StructuredAgentRegistration>()
     for (const registration of registrations) {
       const { agent, capabilities } = registration.definition
@@ -49,18 +58,20 @@ export class StructuredAgentRegistry {
       byAgent.set(agent, registration)
     }
     this.byAgent = byAgent
+    this.dynamicSource = dynamicSource
   }
 
   registration(agent: string): StructuredAgentRegistration | null {
-    return this.byAgent.get(agent) ?? null
+    return this.byAgent.get(agent) ?? this.dynamicSource?.resolve(agent) ?? null
   }
 
   registrations(): readonly StructuredAgentRegistration[] {
-    return [...this.byAgent.values()]
+    const dynamic = this.dynamicSource?.list().filter((r) => !this.byAgent.has(r.definition.agent))
+    return dynamic?.length ? [...this.byAgent.values(), ...dynamic] : [...this.byAgent.values()]
   }
 
   definition(agent: string): StructuredAgentDefinition | null {
-    return this.byAgent.get(agent)?.definition ?? null
+    return this.registration(agent)?.definition ?? null
   }
 
   definitions(): readonly StructuredAgentDefinition[] {

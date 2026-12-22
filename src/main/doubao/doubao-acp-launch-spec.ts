@@ -58,16 +58,16 @@ export function scrubDoubaoProxyEnv(
   return [...keys]
 }
 
-/** 清理用户在 Agent Arguments 中重复填写的 ACP 启动子命令、`-y` 与不受支持的 `--append-system-prompt-file` */
+/** 清理用户在 Agent Arguments 中重复填写的 ACP 启动子命令、`-y` 与不受支持的 `--append-system-prompt-file` / `--plugin-dir` */
 export function normalizeDoubaoUserLaunchArgs(tokens: readonly string[]): string[] {
   const result: string[] = []
   for (let i = 0; i < tokens.length; i += 1) {
     const token = tokens[i]!
-    if (token === '--append-system-prompt-file') {
+    if (token === '--append-system-prompt-file' || token === '--plugin-dir') {
       i += 1
       continue
     }
-    if (token.startsWith('--append-system-prompt-file=')) {
+    if (token.startsWith('--append-system-prompt-file=') || token.startsWith('--plugin-dir=')) {
       continue
     }
     if (DOUBAO_VALUE_FLAGS.has(token)) {
@@ -118,7 +118,9 @@ export const DOUBAO_LAUNCH_SPEC: AcpLaunchSpec = {
   command: 'doubao',
   args: ({ fullAccess }) => ['acp', 'serve', ...(fullAccess ? ['-y'] : [])],
   userLaunchArgs: (tokens) => normalizeDoubaoUserLaunchArgs(tokens),
-  env: {},
+  env: {
+    DOUBAO_CLI_NO_UPDATE_CHECK: '1'
+  },
   scrubEnvironment: (env, inherited) => scrubDoubaoProxyEnv(env, inherited),
   dialect: DOUBAO_ACP_DIALECT,
   clientInfo: DOUBAO_CLIENT_INFO,

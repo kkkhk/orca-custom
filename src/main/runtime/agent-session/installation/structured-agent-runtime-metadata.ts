@@ -1,6 +1,10 @@
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { applyStructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
-import { ACP_LAUNCH_SPECS } from '../../../acp/launch/acp-launch-registry'
+import {
+  ACP_LAUNCH_SPECS,
+  customAcpLaunchSpecFor,
+  getCustomAcpLaunchSpecs
+} from '../../../acp/launch/acp-launch-registry'
 import type { AcpLaunchSpec } from '../../../acp/launch/acp-launch-contract'
 import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
 import {
@@ -226,13 +230,51 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
 export const STRUCTURED_AGENT_RUNTIME_METADATA: readonly StructuredAgentRuntimeMetadata[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(({ metadata }) => metadata)
 
+const customAcpCatalogEntryCache = new WeakMap<object, StructuredAgentRuntimeCatalogEntry>()
+
+function customAcpCatalogEntryForSpec(spec: AcpLaunchSpec): StructuredAgentRuntimeCatalogEntry {
+  const cached = customAcpCatalogEntryCache.get(spec)
+  if (cached) {
+    return cached
+  }
+  const entry: StructuredAgentRuntimeCatalogEntry = {
+    kind: 'acp',
+    metadata: acpMetadata(spec),
+    spec
+  }
+  customAcpCatalogEntryCache.set(spec, entry)
+  return entry
+}
+
+/** 返回当前所有已启用的自定义 ACP 预设对应的运行时目录项。 */
+export function getCustomAcpRuntimeCatalogEntries(): readonly StructuredAgentRuntimeCatalogEntry[] {
+  return getCustomAcpLaunchSpecs().map((spec) =>
+    customAcpCatalogEntryForSpec(spec as unknown as AcpLaunchSpec)
+  )
+}
+
+/** 返回内置 + 自定义 ACP 预设的完整结构化智能体元数据列表。 */
+export function getAllStructuredAgentRuntimeMetadata(): readonly StructuredAgentRuntimeMetadata[] {
+  const custom = getCustomAcpRuntimeCatalogEntries().map(({ metadata }) => metadata)
+  return custom.length > 0
+    ? [...STRUCTURED_AGENT_RUNTIME_METADATA, ...custom]
+    : STRUCTURED_AGENT_RUNTIME_METADATA
+}
+
 /** The metadata of `agent`, without constructing its adapter or installing the host. */
 export function structuredAgentRuntimeMetadata(
   agent: string
 ): StructuredAgentRuntimeMetadata | null {
-  return (
-    STRUCTURED_AGENT_RUNTIME_METADATA.find(({ definition }) => definition.agent === agent) ?? null
+  const builtin = STRUCTURED_AGENT_RUNTIME_METADATA.find(
+    ({ definition }) => definition.agent === agent
   )
+  if (builtin) {
+    return builtin
+  }
+  const customSpec = customAcpLaunchSpecFor(agent)
+  return customSpec
+    ? customAcpCatalogEntryForSpec(customSpec as unknown as AcpLaunchSpec).metadata
+    : null
 }
 
 /** The seed options `agent` still registers: a key it stopped offering would refuse the create. */

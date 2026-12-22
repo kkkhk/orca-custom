@@ -3,6 +3,8 @@ import { useAppStore } from '@/store/index'
 import { agentPickerDraftTargetAlive } from './agent-picker-draft-liveness'
 import { Input } from '@/components/ui/input'
 import { Terminal } from 'lucide-react'
+import { syncCustomAcpDisplayNames } from '@/lib/agent-catalog/agent-catalog'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { agentPickerBlankTerminalMatches } from '@/lib/agent-catalog/agent-picker-search'
 import { useOpeningFocusRing } from '@/lib/keyboard/use-opening-focus-ring'
 import { AgentDefaultContextMenu } from './agent-combobox-items'
@@ -95,6 +97,11 @@ export function AgentLaunchPickerMenu({
   choices?: readonly AgentPickerChoice[]
 }) {
   const t = useTranslate()
+  const customAcpPresets = useAppStore((s) => s.settings?.customAcpPresets)
+  const enabledCustomAcpPresets = (customAcpPresets ?? []).filter(
+    (preset) => preset.enabled !== false
+  )
+  syncCustomAcpDisplayNames(enabledCustomAcpPresets)
   useRetiredAgentPickerDrafts(entries, draftScope, mode, setupDisabled)
   const terminalBlocked = mode !== 'select' && model?.state === 'settled' && model.terminalPending
   const [query, setQuery] = useState(initialQuery)
@@ -112,6 +119,17 @@ export function AgentLaunchPickerMenu({
   const setups = setupDisabled ? [] : searchAgentPickerSetups(entries, query)
   const zeroReady = !query.trim() && isAgentMenuZeroReady(model)
   const visible = zeroReady ? [] : listAgentPickerEntries(entries, query, [value?.agent, agent])
+  const trimmedQuery = query.trim().toLowerCase()
+  const matchingCustomAcpPresets = enabledCustomAcpPresets.filter((preset) => {
+    if (!trimmedQuery) {
+      return true
+    }
+    return (
+      preset.displayName.toLowerCase().includes(trimmedQuery) ||
+      preset.id.toLowerCase().includes(trimmedQuery) ||
+      'acp'.includes(trimmedQuery)
+    )
+  })
   // Filtering changes presentation; an active owner survives its result row disappearing.
   if (activeSetup) {
     const entry = entries.find((entry) => entry.agent === activeSetup.agent)
@@ -295,11 +313,31 @@ export function AgentLaunchPickerMenu({
               {choice.label}
             </DropdownMenuItem>
           ))}
+          {matchingCustomAcpPresets.map((preset) => (
+            <DropdownMenuItem
+              key={`custom-acp:${preset.id}`}
+              disabled={disabled}
+              onSelect={(event) => {
+                if (mode === 'select') {
+                  onSelectAgent?.(preset.id as TuiAgent)
+                  return
+                }
+                if (runLaunch({ kind: 'chat', agent: preset.id as TuiAgent }) === false) {
+                  event.preventDefault()
+                }
+              }}
+            >
+              <Terminal className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate">{preset.displayName}</span>
+              <span className="text-xs text-muted-foreground">ACP</span>
+            </DropdownMenuItem>
+          ))}
           {!zeroReady &&
           !showBlankTerminal &&
           !visible.length &&
           !setups.length &&
-          !shownChoices.length ? (
+          !shownChoices.length &&
+          !matchingCustomAcpPresets.length ? (
             <DropdownMenuItem disabled>
               {t('auto.components.agent.AgentCombobox.579c768bde', 'No agents match your search.')}
             </DropdownMenuItem>

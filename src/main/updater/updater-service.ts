@@ -63,19 +63,35 @@ export function installRemoteServerUpdate(
   return updater.installRemoteServerUpdate(runtimeId, options)
 }
 
+function isOfficialAutoUpdaterDisabled(): boolean {
+  return process.env.ORCA_ENABLE_OFFICIAL_AUTO_UPDATER !== '1'
+}
+
 export function checkForUpdates(): void {
+  if (isOfficialAutoUpdaterDisabled()) {
+    return
+  }
   updater.checkForUpdates()
 }
 
 export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+  if (isOfficialAutoUpdaterDisabled()) {
+    return
+  }
   updater.checkForUpdatesFromMenu(options)
 }
 
 export function applyAutomaticUpdatesSetting(): void {
+  if (isOfficialAutoUpdaterDisabled()) {
+    return
+  }
   updater.applyAutomaticUpdatesSetting()
 }
 
 export function downloadUpdate(): void {
+  if (isOfficialAutoUpdaterDisabled()) {
+    return
+  }
   updater.downloadUpdate()
 }
 

@@ -84,7 +84,8 @@ describe('custom-acp-agent-preset-schema & compiler', () => {
     setCustomAcpAgentPresets(normalized)
     expect(getCustomAcpLaunchSpecs().map((entry) => entry.agent)).toEqual(['acme-coder'])
     expect(customAcpLaunchSpecFor('acme-coder')?.command).toBe('acme-cli')
-    // Phase 1~3 内置 Harness 保持完好无损。
+    // 自定义预设可直接通过主查找入口 acpLaunchSpecFor 命中，同时 Phase 1~3 内置 Harness 保持完好无损。
+    expect(acpLaunchSpecFor('acme-coder')?.command).toBe('acme-cli')
     expect(acpLaunchSpecFor('doubao')?.command).toBe('doubao')
     expect(acpLaunchSpecFor('codebuddy-cn')?.command).toBe('codebuddy')
     expect(acpLaunchSpecFor('muse')?.command).toBe('muse')

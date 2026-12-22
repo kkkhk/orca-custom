@@ -40,6 +40,7 @@ import {
   structuredAgentLaunchSources
 } from '../launch/structured-agent-launch-composition'
 import {
+  getCustomAcpRuntimeCatalogEntries,
   STRUCTURED_AGENT_RUNTIME_CATALOG,
   type StructuredAgentRuntimeCatalogEntry
 } from './structured-agent-runtime-metadata'
@@ -297,12 +298,17 @@ function registrationWithAdapter(
 export const STRUCTURED_AGENT_RUNTIME_REGISTRATIONS: readonly StructuredAgentRuntimeRegistration[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(registrationWithAdapter)
 
+export function getCustomAcpRuntimeRegistrations(): readonly StructuredAgentRuntimeRegistration[] {
+  return getCustomAcpRuntimeCatalogEntries().map(registrationWithAdapter)
+}
+
 /** The registration of `agent`; null for an agent this runtime does not drive. */
 export function structuredAgentRuntimeRegistration(
   agent: string
 ): StructuredAgentRuntimeRegistration | null {
-  return (
-    STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.find(({ definition }) => definition.agent === agent) ??
-    null
-  )
+  const builtin = STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.find((r) => r.definition.agent === agent)
+  const custom = builtin
+    ? null
+    : getCustomAcpRuntimeCatalogEntries().find((e) => e.metadata.definition.agent === agent)
+  return builtin ?? (custom ? registrationWithAdapter(custom) : null)
 }
